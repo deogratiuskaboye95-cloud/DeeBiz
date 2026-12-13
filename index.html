@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DeeBiz">
+<title>DeeBiz</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>@media print{.no-print,nav{display:none!important}body{background:#fff}}</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+@media (min-width:768px){
+  body.hasnav #app{max-width:none;margin:0;padding:1.5rem 2rem 2rem 16rem}
+  body.hasnav .pb-24{padding-bottom:1rem}
+  nav.dnav{top:0;bottom:0;left:0;right:auto;width:14rem;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid #e2e8f0;padding:4.5rem .5rem 1rem;overflow-y:auto}
+  nav.dnav::before{content:"DeeBiz";position:absolute;top:1.25rem;left:1.25rem;font-size:1.5rem;font-weight:800;color:#4338ca}
+  nav.dnav button{flex:none;display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;font-size:.9rem;border-radius:.6rem;text-align:left}
+  nav.dnav button div{font-size:1.2rem;line-height:1}
+  .pb-24>*{max-width:760px}
+  .pb-24>.dgrid,.pb-24>.posgrid,.pb-24>.overflow-x-auto,.pb-24>#rbody,.pb-24>#plist,.pb-24>#clst,.pb-24>#slst,.pb-24>#ilst,.pb-24>#cl2{max-width:none}
+  .pb-24 .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #plist,#clst,#slst,#ilst,#cl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.6rem}
+  #plist>*,#clst>*,#slst>*,#ilst>*,#cl2>*,#plst>*{margin-bottom:0}
+  #plst{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem;max-height:60vh}
+}
+@media (min-width:768px){ .pb-24>.dashwrap{max-width:none} }
+@media (min-width:1100px){
+  .dashwrap{display:grid;grid-template-columns:30rem minmax(0,1fr);gap:2rem;align-items:start}
+  .pb-24 .dashwrap .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashwrap>div:last-child>h2:first-child{margin-top:0}
+  .posgrid{display:grid;grid-template-columns:minmax(0,1fr) 26rem;gap:1.5rem;align-items:start}
+  .posgrid>div:last-child{position:sticky;top:1rem}
+  #plst{max-height:72vh}
+}
+@media (min-width:1280px){ .pb-24 .dgrid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--b:#4f46e5;--bd:#4338ca;--bl:#eef2ff;--bt:#4338ca}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body.bg-slate-50{background:linear-gradient(180deg,var(--bl) 0,#f8fafc 260px) fixed}
+.bg-indigo-600,.bg-indigo-500{background-color:var(--b)!important}
+button.bg-indigo-600{background-image:linear-gradient(135deg,var(--b),var(--bd))!important;box-shadow:0 6px 16px -6px var(--b);transition:transform .12s,filter .12s}
+button.bg-indigo-600:active{transform:scale(.98);filter:brightness(.95)}
+.active\:bg-indigo-700:active{background-color:var(--bd)!important}
+.active\:bg-indigo-50:active{background-color:var(--bl)!important}
+.text-indigo-700{color:var(--bt)!important}
+.border-indigo-600{border-color:var(--b)!important}
+.border-indigo-200{border-color:var(--bl)!important}
+.focus\:ring-indigo-500:focus{box-shadow:0 0 0 2px var(--b)!important}
+.bg-white.shadow,.bg-white.shadow-sm{box-shadow:0 1px 2px rgba(15,23,42,.05),0 10px 28px -12px rgba(15,23,42,.18)}
+.rounded-xl{border-radius:1rem}
+.stat{border-left:4px solid var(--b);transition:transform .15s}
+.stat:hover{transform:translateY(-2px)}
+.stat .text-lg{font-size:1.2rem;font-weight:800}
+.hero{background:linear-gradient(135deg,var(--b),var(--bd));color:#fff;border-radius:1.25rem;padding:1.1rem;box-shadow:0 16px 32px -16px var(--b)}
+.hero>div:first-child>div:first-child{box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+.rcard{border-top:6px solid var(--b);max-width:440px;margin-left:auto;margin-right:auto}
+nav.dnav{background:rgba(255,255,255,.93);backdrop-filter:blur(10px)}
+nav.dnav button{transition:background .15s,color .15s}
+nav.dnav button.act{background:var(--bl)}
+nav.dnav button.act div{transform:scale(1.12)}
+@media (max-width:767px){nav.dnav button.act{box-shadow:inset 0 3px 0 var(--b);background:transparent}}
+#plst>button{border:1px solid #e2e8f0;transition:.15s}
+#plst>button:hover:not(:disabled){border-color:var(--b);transform:translateY(-1px)}
+#tot .text-lg{color:var(--bt)}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app>*:not(nav){animation:fin .25s ease both}
+@media (min-width:768px){.pb-24>.rcard{max-width:440px}}
+@media print{.rcard{border-top-color:#000}}
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+<div id="app" class="max-w-md mx-auto p-4"></div>
+<script>
+let sb = null, user = null, biz = null, profile = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cfgGet = () => { try { return JSON.parse(localStorage.getItem('deebiz_cfg') || 'null'); } catch (e) { return null; } };
+const cfgSet = c => { try { localStorage.setItem('deebiz_cfg', JSON.stringify(c)); } catch (e) {} };
+const render = html => { $('app').innerHTML = html; document.body.classList.toggle('hasnav', html.includes('<nav ')); };
+const msg = (t, ok) => { const m = $('msg'); if (m) { m.textContent = t; m.className = 'text-sm mt-3 ' + (ok ? 'text-green-700' : 'text-red-600'); } };
+const inp = 'w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white';
+const btn = 'w-full bg-indigo-600 text-white font-semibold rounded-lg py-3 active:bg-indigo-700 disabled:opacity-50';
+const logo = '<div class="text-center mb-5"><div class="text-3xl font-extrabold text-indigo-700">DeeBiz</div><div class="text-sm text-slate-500">Mfumo wa Usimamizi wa Biashara</div></div>';
+const fld = (l, n, v = '', t = 'text', x = '') => `<label class="block mb-3"><span class="text-sm font-medium">${l}</span><input name="${n}" type="${t}" value="${esc(v)}" ${x} class="${inp} mt-1"></label>`;
+
+function viewConfig() {
+  const c = cfgGet() || {};
+  render(`${logo}<form onsubmit="saveCfg(event)" class="bg-white p-4 rounded-xl shadow">
+    <h2 class="font-bold mb-1">Unganisha Supabase</h2>
+    <p class="text-xs text-slate-500 mb-3">Supabase → Project Settings → API. Tumia <b>Project URL</b> na <b>anon public key</b> tu (si service_role).</p>
+    ${fld('Project URL', 'url', c.url, 'url', 'required placeholder="https://xxxx.supabase.co"')}
+    ${fld('Anon public key', 'key', c.key, 'text', 'required')}
+    <button class="${btn}">Hifadhi na Endelea</button><div id="msg"></div></form>`);
+}
+function saveCfg(e) {
+  e.preventDefault();
+  const f = new FormData(e.target), url = f.get('url').trim(), key = f.get('key').trim();
+  if (!/^https:\/\/.+\.supabase\.co\/?$/.test(url)) return msg('URL si sahihi (mfano https://xxxx.supabase.co)');
+  cfgSet({ url: url.replace(/\/$/, ''), key });
+  boot();
+}
+
+function viewAuth(mode = 'login') {
+  const login = mode === 'login';
+  render(`${logo}<form onsubmit="doAuth(event,'${mode}')" class="bg-white p-4 rounded-xl shadow">
+    <div class="flex mb-4 bg-slate-100 rounded-lg p-1 text-sm font-semibold">
+      <button type="button" onclick="viewAuth('login')" class="flex-1 py-2 rounded-md ${login ? 'bg-white shadow' : 'text-slate-500'}">Ingia</button>
+      <button type="button" onclick="viewAuth('signup')" class="flex-1 py-2 rounded-md ${!login ? 'bg-white shadow' : 'text-slate-500'}">Jisajili</button>
+    </div>
+    ${fld('Barua pepe', 'email', '', 'email', 'required autocomplete="email"')}
+    ${fld('Nenosiri (angalau herufi 6)', 'password', '', 'password', `required minlength="6" autocomplete="${login ? 'current-password' : 'new-password'}"`)}
+    <button id="go" class="${btn}">${login ? 'Ingia' : 'Fungua Akaunti'}</button><div id="msg"></div></form>
+    <button onclick="viewConfig()" class="block mx-auto mt-4 text-xs text-slate-400 underline">Badilisha mipangilio ya Supabase</button>`);
+}
+async function doAuth(e, mode) {
+  e.preventDefault();
+  const f = new FormData(e.target), email = f.get('email').trim(), password = f.get('password');
+  $('go').disabled = true; msg('Tafadhali subiri...', true);
+  try {
+    if (mode === 'login') {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return route();
+    }
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) throw error;
+    if (data.session) return route();
+    msg('Akaunti imeundwa. Angalia barua pepe yako kuithibitisha, kisha ingia.', true);
+  } catch (err) { msg(err.message || 'Hitilafu imetokea'); }
+  $('go').disabled = false;
+}
+
+function viewForm(mode) {
+  const b = mode === 'edit' ? biz : { currency: 'TZS', tax_rate: 0 }; lpUrl = b.logo_url || null;
+  render(`${logo}<form onsubmit="saveBiz(event,'${mode}')" class="bg-white p-4 rounded-xl shadow">
+    <h2 class="font-bold mb-3">${mode === 'edit' ? 'Hariri Taarifa za Biashara' : 'Sajili Biashara Yako'}</h2>
+    ${mode === 'setup' ? fld('Jina lako kamili', 'full_name', '', 'text', 'required') : ''}
+    ${fld('Jina la biashara', 'name', b.name, 'text', 'required minlength="2"')}
+    ${fld('Maelezo chini ya jina (mfano: General Trading & Creative Services)', 'business_subtitle', b.business_subtitle, 'text', 'maxlength="80"')}
+    ${fld('Motto (mfano: Beyond Expectations)', 'motto', b.motto, 'text', 'maxlength="80"')}
+    ${fld('Ujumbe wa mwisho wa risiti (mfano: Karibu karibu tena)', 'receipt_footer', b.receipt_footer, 'text', 'maxlength="120"')}
+    <label class="block mb-3"><span class="text-sm font-medium">Nembo (logo) ${mode === 'edit' ? '- acha tupu kubakiza ya sasa' : ''}</span>
+      <div id="lp" class="my-2">${circ(b.logo_url, 120, b)}</div><input name="logo" type="file" accept="image/*" onchange="prevLogo(this)" class="${inp} mt-1 text-sm"></label>
+    ${logoCtl(b)}
+    ${fld('Namba ya simu', 'phone', b.phone, 'tel', 'required')}
+    ${fld('Barua pepe ya biashara', 'bemail', b.email, 'email')}
+    ${fld('Anwani', 'address', b.address)}
+    <div class="grid grid-cols-2 gap-3">${fld('Sarafu', 'currency', b.currency, 'text', 'required maxlength="5"')}${fld('Kodi (%)', 'tax_rate', b.tax_rate, 'number', 'min="0" max="100" step="0.01"')}</div>
+    ${fld('Namba ya TIN / kodi', 'tax_id', b.tax_id)}
+    <button id="go" class="${btn}">Hifadhi</button>
+    ${mode === 'edit' ? '<button type="button" onclick="viewHome()" class="w-full mt-2 py-3 text-slate-500">Ghairi</button>' : '<button type="button" onclick="logout()" class="w-full mt-2 py-3 text-slate-500">Toka</button>'}
+    <div id="msg"></div></form>`);
+}
+async function saveBiz(e, mode) {
+  e.preventDefault();
+  const f = new FormData(e.target), file = f.get('logo');
+  const name = f.get('name').trim(), tax = parseFloat(f.get('tax_rate') || 0);
+  if (name.length < 2) return msg('Jina la biashara ni fupi mno');
+  if (isNaN(tax) || tax < 0 || tax > 100) return msg('Kodi iwe kati ya 0 na 100');
+  if (file && file.size) {
+    if (!file.type.startsWith('image/')) return msg('Chagua picha tu kwa nembo');
+    if (file.size > 2 * 1024 * 1024) return msg('Nembo isizidi 2MB');
+  }
+  $('go').disabled = true; msg('Inahifadhi...', true);
+  try {
+    let logo_url = biz ? biz.logo_url : null;
+    if (file && file.size) {
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${user.id}/logo-${Date.now()}.${ext}`;
+      const up = await sb.storage.from('logos').upload(path, file, { upsert: true, contentType: file.type });
+      if (up.error) throw up.error;
+      logo_url = sb.storage.from('logos').getPublicUrl(path).data.publicUrl;
+    }
+    const vals = { name, phone: f.get('phone').trim(), email: (f.get('bemail') || '').trim() || null, address: (f.get('address') || '').trim() || null,
+      currency: f.get('currency').trim().toUpperCase(), tax_id: (f.get('tax_id') || '').trim() || null, tax_rate: tax,
+      business_subtitle: (f.get('business_subtitle') || '').trim() || null, motto: (f.get('motto') || '').trim() || null, receipt_footer: (f.get('receipt_footer') || '').trim() || null,
+      logo_x: parseFloat(f.get('logo_x')) || 0, logo_y: parseFloat(f.get('logo_y')) || 0, logo_zoom: parseFloat(f.get('logo_zoom')) || 1.25 };
+    if (mode === 'setup') {
+      const { data: newId, error } = await sb.rpc('setup_business', { p_name: vals.name, p_phone: vals.phone, p_email: vals.email, p_address: vals.address,
+        p_currency: vals.currency, p_tax_id: vals.tax_id, p_tax_rate: vals.tax_rate, p_logo_url: logo_url, p_full_name: f.get('full_name').trim() });
+      if (error) throw error;
+      const ex = await sb.from('businesses').update({ business_subtitle: vals.business_subtitle, motto: vals.motto, receipt_footer: vals.receipt_footer, logo_x: vals.logo_x, logo_y: vals.logo_y, logo_zoom: vals.logo_zoom }).eq('id', newId);
+      if (ex.error) throw ex.error;
+    } else {
+      const { data, error } = await sb.from('businesses').update({ ...vals, logo_url }).eq('id', biz.id).select();
+      if (error) throw error;
+      if (!data.length) throw new Error('Mmiliki pekee ndiye anaweza kuhariri taarifa hizi');
+    }
+    await route();
+  } catch (err) { msg(err.message || 'Hitilafu imetokea'); $('go').disabled = false; }
+}
+
+let tab = 'dash', prods = [], levels = {};
+const canEdit = () => ['owner', 'manager', 'stock_manager'].includes(profile.role);
+const money = n => esc(biz.currency) + ' ' + Number(n || 0).toLocaleString();
+const qty = p => levels[p.id] || 0;
+const low = p => qty(p) <= p.min_stock;
+
+function shell(inner) {
+  const t = [['dash', '📊', 'Dashibodi'], ['pos', '🛒', 'Mauzo'], ['prod', '📦', 'Bidhaa'], ['cust', '👥', 'Wateja'], ['msg', '💬', 'Ujumbe'], ['biz', '🏪', 'Biashara']];
+  render(`<div class="pb-24">${inner}</div><nav class="dnav z-10 fixed bottom-0 inset-x-0 max-w-md mx-auto bg-white border-t flex text-[11px] font-semibold">${t.map(([k, i, l]) =>
+    `<button onclick="go('${k}')" class="flex-1 py-3 ${tab === k ? 'act text-indigo-700' : 'text-slate-400'}"><div class="text-lg">${i}</div>${l}</button>`).join('')}</nav>`);
+}
+async function loadData() {
+  const [p, l] = await Promise.all([sb.from('products').select('*').order('name'),
+    sb.from('stock_levels').select('product_id,qty').eq('branch_id', profile.branch_id)]);
+  if (p.error) throw p.error;
+  prods = p.data; levels = {};
+  (l.data || []).forEach(x => levels[x.product_id] = x.qty);
+}
+async function go(t) {
+  tab = t;
+  if (t !== 'biz') { try { await loadData(); await loadCusts(); if (t === 'dash') await loadSales(); if (t === 'msg') { await loadDebts(); await loadBuyers(); } if (t === 'cust') await loadInvs(); if (t === 'prod') await loadBranches(); if (t === 'prod' && canSup()) await loadSups(); if (t === 'dash' && canFin()) await loadProfit(); } catch (e) { shell(`<p class="text-red-600 text-sm">${esc(e.message)}</p><p class="text-xs text-slate-500">Je, umeendesha phase2_schema.sql?</p>`); return; } }
+  draw();
+}
+function viewHome() { go('dash'); }
+function draw() { tab === 'dash' ? dash() : tab === 'pos' ? posTab() : tab === 'prod' ? prodTab() : tab === 'cust' ? custTab() : tab === 'msg' ? msgTab() : bizTab(); }
+
+function dash() {
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const tod = sales.filter(x => new Date(x.created_at) >= t0), lows = prods.filter(low), val = prods.reduce((s, p) => s + qty(p) * Number(p.buy_price), 0);
+  const card = (l, v) => `<div class="stat bg-white rounded-xl shadow p-3"><div class="text-xs text-slate-500">${l}</div><div class="text-lg font-bold">${v}</div></div>`;
+  shell(`<div class="dashwrap"><div><div class="hero mb-4"><div class="flex items-center gap-3">${circ(biz.logo_url, 52)}<div class="min-w-0"><div class="text-xs opacity-80">${greet()}</div><div class="text-lg font-extrabold leading-tight truncate">${esc(biz.name)}</div>${biz.motto ? `<div class="text-xs opacity-80 truncate" style="font-style:italic">${esc(biz.motto)}</div>` : ''}</div></div>
+    <div class="mt-4 text-xs opacity-80">Mauzo leo</div><div class="text-3xl font-extrabold">${money(sumT(tod) - rets.filter(x => new Date(x.created_at) >= t0).reduce((a, x) => a + Number(x.amount), 0))}</div></div><div class="grid grid-cols-2 gap-3 dgrid">
+    ${card('Bidhaa', prods.length)}${card('Stock ndogo', `<span class="${lows.length ? 'text-red-600' : ''}">${lows.length}</span>`)}
+    ${card('Thamani ya stock', money(val))}${card('Mauzo leo', money(sumT(tod) - rets.filter(x => new Date(x.created_at) >= t0).reduce((a, x) => a + Number(x.amount), 0)))}${card('Mauzo mwezi huu', money(sumT(sales) - rets.reduce((a, x) => a + Number(x.amount), 0)))}${card('Miamala leo', tod.length)}${card('Madeni ya wateja', money(custs.reduce((a, c) => a + Number(c.balance), 0)))}${prof ? card('Matumizi mwezi huu', money(prof.expenses)) + card(prof.net < 0 ? 'Hasara (mwezi)' : 'Faida halisi (mwezi)', `<span class="${prof.net < 0 ? 'text-red-600' : 'text-green-700'}">${money(prof.net)}</span>`) : ''}</div>
+    </div><div><h2 class="font-semibold mt-5 mb-2">Bidhaa zinazoisha</h2>
+    ${lows.map(p => `<div class="bg-white rounded-lg p-3 mb-2 flex justify-between text-sm"><span>${esc(p.name)}</span><b class="text-red-600">${qty(p)} / ${p.min_stock}</b></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna bidhaa zinazoisha 👍</p>'}
+    <h2 class="font-semibold mt-5 mb-2">Miamala ya hivi karibuni</h2>${sales.slice(0, 5).map(x => `<button onclick="viewReceipt('${x.id}')" class="w-full bg-white rounded-lg p-3 mb-2 flex justify-between text-sm"><span>${esc(x.receipt_no)} <span class="text-xs text-slate-400">${new Date(x.created_at).toLocaleDateString()}</span></span><b>${money(x.total)}</b></button>`).join('') || '<p class="text-sm text-slate-400">Hakuna mauzo bado</p>'}<p class="text-xs text-slate-400 mt-4">Maelezo ya faida: Biashara → Faida na Hasara.</p></div></div>`);
+}
+
+function prodTab() {
+  if (ptab === 'sup' && canSup()) return supTab();
+  const cats = [...new Set(prods.map(p => p.category).filter(Boolean))];
+  shell(`${psegHtml()}<div class="flex gap-2 mb-2"><input id="q" oninput="plist()" placeholder="Tafuta jina / SKU / barcode" class="${inp} flex-1">
+    ${canEdit() ? '<button onclick="viewProd()" class="bg-indigo-600 text-white rounded-lg px-4 font-bold">+</button>' : ''}</div>
+    <select id="cat" onchange="plist()" class="${inp} mb-3"><option value="">Zote</option><option value="__low">⚠ Stock ndogo</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+    ${canEdit() && brl.length > 1 ? '<button onclick="viewStockAll()" class="w-full mb-3 text-sm border border-indigo-600 text-indigo-700 rounded-lg py-2 font-semibold">📊 Stock kwa kila tawi</button>' : ''}
+    <div id="plist"></div>`);
+  plist();
+}
+function plist() {
+  const q = ($('q').value || '').toLowerCase(), c = $('cat').value;
+  const r = prods.filter(p => (!c || (c === '__low' ? low(p) : p.category === c)) && (!q || [p.name, p.sku, p.barcode].some(v => (v || '').toLowerCase().includes(q))));
+  const b = 'border rounded px-2 py-1';
+  $('plist').innerHTML = r.map(p => `<div class="bg-white rounded-xl shadow p-3 mb-2 flex gap-3">
+    <div class="w-14 h-14 rounded-lg bg-slate-100 flex-none overflow-hidden">${p.image_url ? `<img src="${esc(p.image_url)}" class="w-full h-full object-cover">` : ''}</div>
+    <div class="flex-1 min-w-0"><div class="font-semibold truncate">${esc(p.name)}</div>
+      <div class="text-xs text-slate-500">${esc(p.sku || '')}${p.category ? ' • ' + esc(p.category) : ''}</div>
+      <div class="text-sm">${money(p.sell_price)}</div>
+      <div class="mt-1 flex gap-1 text-xs">${canEdit() ? `<button onclick="viewStock('${p.id}')" class="${b}">Pokea</button>` : ''}${canEdit() && brl.length > 1 ? `<button onclick="viewTransfer('${p.id}')" class="${b}">Hamisha</button>` : ''}<button onclick="viewHist('${p.id}')" class="${b}">Historia</button>${canEdit() ? `<button onclick="viewProd('${p.id}')" class="${b}">Hariri</button>` : ''}</div></div>
+    <span class="self-start px-2 py-1 rounded-full text-xs font-bold ${low(p) ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${qty(p)}</span></div>`).join('')
+    || '<p class="text-center text-slate-400 py-8">Hakuna bidhaa</p>';
+}
+
+function viewProd(id) {
+  const p = id ? prods.find(x => x.id === id) : { min_stock: 5 };
+  render(`<form onsubmit="saveProd(event,'${id || ''}')" class="bg-white p-4 rounded-xl shadow">
+    <h2 class="font-bold mb-3">${id ? 'Hariri Bidhaa' : 'Bidhaa Mpya'}</h2>
+    ${fld('Jina la bidhaa', 'name', p.name, 'text', 'required minlength="2"')}
+    <label class="block mb-3"><span class="text-sm font-medium">Picha</span><input name="img" type="file" accept="image/*" class="${inp} mt-1 text-sm"></label>
+    <div class="grid grid-cols-2 gap-3">${fld('SKU', 'sku', p.sku)}${fld('Barcode', 'barcode', p.barcode)}</div>
+    ${fld('Kategoria', 'category', p.category)}
+    <div class="grid grid-cols-2 gap-3">${fld('Bei ya kununua', 'buy_price', p.buy_price ?? 0, 'number', 'min="0" step="any" required')}${fld('Bei ya kuuza', 'sell_price', p.sell_price ?? 0, 'number', 'min="0" step="any" required')}</div>
+    <div class="grid grid-cols-2 gap-3">${fld('Kiwango cha tahadhari', 'min_stock', p.min_stock, 'number', 'min="0" step="1" required')}${id ? '' : fld('Idadi ya mwanzo', 'qty', 0, 'number', 'min="0" step="1"')}</div>
+    <button id="go" class="${btn}">Hifadhi</button>
+    ${id ? `<button type="button" onclick="delProd('${id}')" class="w-full mt-2 py-2 text-red-600 text-sm">Futa bidhaa</button>` : ''}
+    <button type="button" onclick="go('prod')" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveProd(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), file = f.get('img'), name = f.get('name').trim();
+  const bp = parseFloat(f.get('buy_price')), sp = parseFloat(f.get('sell_price')), ms = parseInt(f.get('min_stock')), q0 = id ? 0 : parseInt(f.get('qty') || 0);
+  if (name.length < 2) return msg('Jina ni fupi mno');
+  if ([bp, sp, ms, q0].some(n => isNaN(n) || n < 0)) return msg('Bei na idadi ziwe namba zisizo hasi');
+  if (file && file.size && (!file.type.startsWith('image/') || file.size > 2097152)) return msg('Picha tu, isizidi 2MB');
+  $('go').disabled = true; msg('Inahifadhi...', true);
+  try {
+    const v = { name, sku: (f.get('sku') || '').trim() || null, barcode: (f.get('barcode') || '').trim() || null,
+      category: (f.get('category') || '').trim() || null, buy_price: bp, sell_price: sp, min_stock: ms };
+    if (file && file.size) {
+      const path = `${biz.id}/${Date.now()}.${(file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+      const up = await sb.storage.from('products').upload(path, file, { contentType: file.type });
+      if (up.error) throw up.error;
+      v.image_url = sb.storage.from('products').getPublicUrl(path).data.publicUrl;
+    }
+    if (id) {
+      const r = await sb.from('products').update(v).eq('id', id).select();
+      if (r.error) throw r.error;
+      if (!r.data.length) throw new Error('Huna ruhusa ya kuhariri');
+    } else {
+      const r = await sb.from('products').insert({ ...v, business_id: biz.id }).select().single();
+      if (r.error) throw r.error;
+      if (q0 > 0) { const s = await sb.rpc('adjust_stock', { p_product: r.data.id, p_change: q0, p_type: 'initial', p_note: 'Stock ya mwanzo' }); if (s.error) throw s.error; }
+    }
+    go('prod');
+  } catch (err) { msg(err.code === '23505' ? 'SKU hii tayari ipo' : (err.message || 'Hitilafu')); $('go').disabled = false; }
+}
+async function delProd(id) {
+  if (!confirm('Futa bidhaa hii na historia yake yote?')) return;
+  const r = await sb.from('products').delete().eq('id', id).select();
+  if (r.error || !r.data.length) return msg(r.error ? r.error.message : 'Huna ruhusa ya kufuta');
+  go('prod');
+}
+
+function viewStock(id) {
+  const p = prods.find(x => x.id === id);
+  render(`<form onsubmit="saveStock(event,'${id}')" class="bg-white p-4 rounded-xl shadow">
+    <h2 class="font-bold">${esc(p.name)}</h2><p class="text-sm text-slate-500 mb-3">Stock sasa: ${qty(p)}</p>
+    <label class="block mb-3"><span class="text-sm font-medium">Aina</span><select name="type" class="${inp} mt-1"><option value="receive">Pokea stock mpya (+)</option><option value="adjust">Punguza / rekebisha (−)</option></select></label>
+    ${fld('Idadi', 'n', '', 'number', 'min="1" step="1" required')}${fld('Maelezo (hiari)', 'note')}
+    <button id="go" class="${btn}">Hifadhi</button><button type="button" onclick="go('prod')" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveStock(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), n = parseInt(f.get('n')), t = f.get('type');
+  if (!n || n < 1) return msg('Weka idadi sahihi');
+  $('go').disabled = true;
+  const r = await sb.rpc('adjust_stock', { p_product: id, p_change: t === 'receive' ? n : -n, p_type: t, p_note: (f.get('note') || '').trim() || null });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  go('prod');
+}
+async function viewHist(id) {
+  const p = prods.find(x => x.id === id);
+  const r = await sb.from('stock_movements').select('*').eq('product_id', id).order('created_at', { ascending: false }).limit(50);
+  const rows = (r.data || []).map(m => `<div class="flex justify-between text-sm border-b py-2"><div><div>${esc(m.type)}${m.note ? ' • ' + esc(m.note) : ''}</div><div class="text-xs text-slate-400">${new Date(m.created_at).toLocaleString()}</div></div>
+    <div class="text-right"><b class="${m.change > 0 ? 'text-green-600' : 'text-red-600'}">${m.change > 0 ? '+' : ''}${m.change}</b><div class="text-xs text-slate-400">jumla ${m.balance_after}</div></div></div>`).join('');
+  render(`<div class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-2">Historia: ${esc(p.name)}</h2>${rows || '<p class="text-sm text-slate-400">Hakuna mwendo bado</p>'}
+    <button onclick="go('prod')" class="${btn} mt-4">Rudi</button></div>`);
+}
+
+function bizTab() {
+  shell(`<div class="bg-white p-5 rounded-xl shadow text-center">
+    ${circ(biz.logo_url, 80)}<div class="mb-3"></div>
+    <h1 class="text-xl font-bold">${esc(biz.name)}</h1>${biz.business_subtitle ? `<div class="text-sm text-slate-600">${esc(biz.business_subtitle)}</div>` : ''}${biz.motto ? `<div class="text-xs italic text-slate-500">${esc(biz.motto)}</div>` : ''}
+    <div class="text-sm text-slate-500 mt-2 space-y-0.5"><div>${esc(biz.phone)}${biz.email ? ' • ' + esc(biz.email) : ''}</div>${biz.address ? `<div>${esc(biz.address)}</div>` : ''}
+      <div>Sarafu: ${esc(biz.currency)} • Kodi: ${esc(biz.tax_rate)}%${biz.tax_id ? ' • TIN: ' + esc(biz.tax_id) : ''}</div><div>Wadhifa wako: ${esc(profile.role)}</div></div>
+    ${profile.role === 'owner' ? '<button onclick="viewForm(\'edit\')" class="mt-4 w-full border border-indigo-600 text-indigo-700 font-semibold rounded-lg py-2.5">Hariri Taarifa</button>' : ''}
+    ${profile.role === 'owner' ? '<button onclick="viewBranches()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">🏬 Matawi</button><button onclick="viewTeam()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">👥 Wafanyakazi</button>' : ''}${canFin() ? '<button onclick="viewReports()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">📊 Ripoti</button><button onclick="viewAudit()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">🧾 Audit Log</button>' : ''}${canFin() ? '<button onclick="viewExp()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">💸 Matumizi</button><button onclick="viewProfit()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">📈 Faida na Hasara</button>' : ''}
+    ${window._ip ? '<button onclick="installApp()" class="mt-2 w-full bg-indigo-600 text-white font-semibold rounded-lg py-2.5">📲 Weka DeeBiz kwenye simu / kompyuta</button>' : ''}
+    <button onclick="logout()" class="mt-2 w-full text-slate-500 py-2.5">Toka</button></div>`);
+}
+
+let cart = {}, sales = [], rets = [], rc = null;
+const PM = { cash: 'Cash', mobile_money: 'Mobile Money', bank: 'Benki', card: 'Card', credit: 'Mkopo' };
+const fmt = n => Number(n || 0).toLocaleString();
+const sumT = a => a.reduce((s, x) => s + Number(x.total), 0);
+async function loadSales() {
+  const m = new Date(); m.setDate(1); m.setHours(0, 0, 0, 0);
+  const r = await sb.from('sales').select('id,receipt_no,total,created_at,payment_method').gte('created_at', m.toISOString()).order('created_at', { ascending: false }).limit(1000);
+  sales = r.data || [];
+  const rt = await sb.from('sale_returns').select('amount,created_at').gte('created_at', m.toISOString()); rets = rt.data || [];
+}
+function posTab() {
+  shell(`<div class="posgrid"><div><input id="q" oninput="posList()" placeholder="Tafuta bidhaa..." class="${inp} mb-2"><div id="plst" class="mb-3 max-h-56 overflow-y-auto"></div></div>
+  <div class="bg-white rounded-xl shadow p-3"><h2 class="font-semibold mb-2">Kikapu</h2><div id="cart"></div>
+  <label class="block mt-2 text-sm">Punguzo (${esc(biz.currency)})<input id="disc" type="number" min="0" step="any" value="0" oninput="calc()" class="${inp} mt-1"></label>
+  <label class="block mt-2 text-sm">Gharama ya delivery (${esc(biz.currency)}, hiari)<input id="dl" type="number" min="0" step="any" value="0" oninput="calc()" class="${inp} mt-1"></label>
+  <label class="block mt-2 text-sm">Mteja<select id="cu" class="${inp} mt-1"><option value="">Mteja wa kawaida</option>${custs.map(c => `<option value="${c.id}">${esc(c.name)}${c.balance > 0 ? ' (deni ' + fmt(c.balance) + ')' : ''}</option>`).join('')}</select></label>
+  <label class="block mt-2 text-sm">Njia ya malipo<select id="pm" onchange="calc()" class="${inp} mt-1">${Object.entries(PM).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label id="paidw" class="block mt-2 text-sm">Kiasi alicholipa<input id="paid" type="number" min="0" step="any" oninput="calc()" class="${inp} mt-1"></label>
+  <div class="grid grid-cols-2 gap-2 mt-2"><input id="cn" placeholder="Jina la mteja (hiari)" class="${inp}"><input id="cp" type="tel" placeholder="Simu 0754..." class="${inp}"></div>
+  <div id="tot" class="mt-3 text-sm"></div><button id="go" onclick="doSale()" class="${btn} mt-3">Kamilisha Mauzo</button><div id="msg"></div></div></div>`);
+  posList(); cartView();
+}
+function posList() {
+  const q = ($('q').value || '').toLowerCase();
+  const r = prods.filter(p => !q || [p.name, p.sku, p.barcode].some(v => (v || '').toLowerCase().includes(q))).slice(0, 30);
+  $('plst').innerHTML = r.map(p => `<button ${qty(p) < 1 ? 'disabled' : ''} onclick="addCart('${p.id}')" class="w-full text-left bg-white rounded-lg shadow-sm p-2.5 mb-1.5 flex justify-between disabled:opacity-40"><span class="truncate">${esc(p.name)}<br><span class="text-xs text-slate-500">${money(p.sell_price)}</span></span><span class="text-xs font-bold ${low(p) ? 'text-red-600' : 'text-green-700'}">stock ${qty(p)}</span></button>`).join('') || '<p class="text-sm text-slate-400 text-center">Hakuna bidhaa</p>';
+}
+function addCart(id) { chg(id, 1); }
+function chg(id, d) {
+  const p = prods.find(x => x.id === id), n = (cart[id] || 0) + d;
+  if (n > qty(p)) return msg('Stock haitoshi (zimebaki ' + qty(p) + ')');
+  n <= 0 ? delete cart[id] : cart[id] = n; msg(''); cartView();
+}
+function totals() {
+  const sub = Object.entries(cart).reduce((s, [id, n]) => s + n * Number(prods.find(p => p.id === id).sell_price), 0);
+  const d = parseFloat($('disc').value) || 0, del = parseFloat($('dl').value) || 0, total = sub - d + del, pm = $('pm').value, credit = pm === 'credit', cash = pm === 'cash' || credit;
+  const paid = cash ? (parseFloat($('paid').value) || 0) : total;
+  return { sub, d, del, total, cash, credit, paid, change: credit ? 0 : paid - total, due: credit ? total - paid : 0 };
+}
+function cartView() {
+  $('cart').innerHTML = Object.entries(cart).map(([id, n]) => { const p = prods.find(x => x.id === id);
+    return `<div class="flex items-center justify-between py-1.5 border-b text-sm"><span class="flex-1 truncate">${esc(p.name)}</span>
+    <button onclick="chg('${id}',-1)" class="w-8 h-8 border rounded">−</button><b class="w-8 text-center">${n}</b><button onclick="chg('${id}',1)" class="w-8 h-8 border rounded">+</button>
+    <span class="w-24 text-right">${fmt(n * p.sell_price)}</span></div>`; }).join('') || '<p class="text-sm text-slate-400">Chagua bidhaa juu</p>';
+  calc();
+}
+function calc() {
+  const t = totals(); $('paidw').style.display = t.cash ? '' : 'none';
+  $('paidw').firstChild.textContent = t.credit ? 'Malipo ya awali (yanaweza kuwa 0)' : 'Kiasi alicholipa';
+  $('tot').innerHTML = `<div class="flex justify-between"><span>Jumla ndogo</span><span>${fmt(t.sub)}</span></div><div class="flex justify-between"><span>Punguzo</span><span>${fmt(t.d)}</span></div>${t.del > 0 ? `<div class="flex justify-between"><span>Delivery</span><span>${fmt(t.del)}</span></div>` : ''}
+  <div class="flex justify-between text-lg font-bold"><span>JUMLA</span><span>${money(t.total)}</span></div>${t.credit ? `<div class="flex justify-between text-red-600"><span>Deni litakalowekwa</span><span>${fmt(t.due)}</span></div>` : t.cash ? `<div class="flex justify-between ${t.change < 0 ? 'text-red-600' : 'text-green-700'}"><span>Chenji</span><span>${fmt(t.change)}</span></div>` : ''}`;
+}
+async function doSale() {
+  const t = totals(), cu = $('cu').value || null;
+  if (!Object.keys(cart).length) return msg('Kikapu ni tupu');
+  if (t.d < 0 || t.d > t.sub) return msg('Punguzo si sahihi');
+  if (t.del < 0) return msg('Gharama ya delivery si sahihi');
+  if (t.credit) { if (!cu) return msg('Chagua mteja kwa mauzo ya mkopo'); if (t.paid < 0 || t.paid >= t.total) return msg('Malipo ya awali lazima yawe chini ya jumla'); }
+  else if (t.paid < t.total) return msg('Kiasi kilicholipwa ni pungufu');
+  $('go').disabled = true; msg('Inahifadhi...', true);
+  const r = await sb.rpc('complete_sale', { p_items: Object.entries(cart).map(([product_id, qty]) => ({ product_id, qty })), p_discount: t.d, p_delivery: t.del,
+    p_method: $('pm').value, p_paid: t.paid, p_cname: $('cn').value, p_cphone: $('cp').value, p_customer: cu });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  cart = {}; await loadData(); await loadCusts(); viewReceipt(r.data);
+}
+let lpUrl = null;
+function eff(c) {
+  c = c || {};
+  const z = Math.min(3, Math.max(1, c.logo_zoom == null ? 1.25 : (Number(c.logo_zoom) || 1.25))), m = (z - 1) * 50;
+  const cl = v => Math.max(-m, Math.min(m, Number(v) || 0));
+  return { z, x: cl(c.logo_x), y: cl(c.logo_y) };
+}
+function circ(u, s = 80, c = biz) {
+  if (!u) return '';
+  const e = eff(c);
+  return `<div style="width:${s}px;height:${s}px;border-radius:50%;overflow:hidden;margin:0 auto;flex:none"><img src="${esc(u)}" alt="logo" style="width:100%;height:100%;object-fit:cover;object-position:center;transform:translate(${e.x}%,${e.y}%) scale(${e.z})"></div>`;
+}
+function logoCtl(b) {
+  const e = eff(b), m = Math.floor((e.z - 1) * 50);
+  const pb = (l, dx, dy) => `<button type="button" onclick="preset(${dx},${dy})" class="border rounded py-2 text-xs bg-white active:bg-indigo-50">${l}</button>`;
+  const sl = (l, n, min, max, st, v) => `<label class="block text-xs mt-2">${l}: <b id="v_${n}">${v}</b><input id="${n}" name="${n}" type="range" min="${min}" max="${max}" step="${st}" value="${v}" oninput="updLogo()" class="w-full"></label>`;
+  return `<div class="mb-3 p-3 bg-slate-50 rounded-lg"><div class="text-sm font-medium">Nafasi ya logo (angalia duara juu)</div>
+    <div class="grid grid-cols-3 gap-1.5 mt-2">${pb('↖', -1, -1)}${pb('Juu', 0, -1)}${pb('↗', 1, -1)}${pb('Kushoto', -1, 0)}${pb('Katikati', 0, 0)}${pb('Kulia', 1, 0)}${pb('↙', -1, 1)}${pb('Chini', 0, 1)}${pb('↘', 1, 1)}</div>
+    ${sl('X: kushoto (−) ↔ kulia (+)', 'logo_x', -m, m, 1, Math.round(e.x))}${sl('Y: juu (−) ↕ chini (+)', 'logo_y', -m, m, 1, Math.round(e.y))}${sl('Zoom', 'logo_zoom', 1, 3, 0.05, e.z)}
+    <p class="text-xs text-slate-400 mt-2">Picha inasogea upande unaochagua. Ili kusogeza zaidi, ongeza Zoom.</p></div>`;
+}
+function updLogo() {
+  const z = +$('logo_zoom').value, m = Math.floor((z - 1) * 50);
+  ['logo_x', 'logo_y'].forEach(n => { const s = $(n); s.min = -m; s.max = m; if (+s.value > m) s.value = m; if (+s.value < -m) s.value = -m; });
+  ['logo_x', 'logo_y', 'logo_zoom'].forEach(n => $('v_' + n).textContent = (+$(n).value).toFixed(n === 'logo_zoom' ? 2 : 0));
+  $('lp').innerHTML = circ(lpUrl, 120, { logo_x: +$('logo_x').value, logo_y: +$('logo_y').value, logo_zoom: z });
+}
+function preset(dx, dy) {
+  if ((dx || dy) && +$('logo_zoom').value < 1.25) $('logo_zoom').value = 1.25;
+  updLogo();
+  const m = Math.floor((+$('logo_zoom').value - 1) * 50);
+  $('logo_x').value = dx * m; $('logo_y').value = dy * m; updLogo();
+}
+function prevLogo(el) { const f = el.files[0]; lpUrl = f ? URL.createObjectURL(f) : (biz ? biz.logo_url : null); updLogo(); }
+async function viewReceipt(id) {
+  const [s, i] = await Promise.all([sb.from('sales').select('*').eq('id', id).single(), sb.from('sale_items').select('name,qty,unit_price,line_total').eq('sale_id', id)]);
+  if (s.error) return alert(s.error.message);
+  rc = { s: s.data, items: i.data || [] };
+  const rr = await sb.from('sale_returns').select('ref_no,amount,created_at,reason').eq('sale_id', id); rc.rets = rr.data || [];
+  const p = rcParts();
+  render(`<div class="rcard bg-white p-4 rounded-xl shadow text-center">${circ(biz.logo_url, 80)}
+    <div class="text-xl font-extrabold mt-2 break-words">${esc(biz.name)}</div>
+    ${biz.business_subtitle ? `<div class="text-sm text-slate-700">${esc(biz.business_subtitle)}</div>` : ''}
+    ${biz.motto ? `<div class="text-sm text-slate-600" style="font-style:italic">${esc(biz.motto)}</div>` : ''}
+    <div class="text-xs text-slate-500 mt-1">${p.contact.map(c => esc(c)).join('<br>')}</div>
+    <pre class="text-xs font-mono whitespace-pre-wrap text-left mt-3 pt-3 border-t border-dashed">${esc(p.body.join('\n'))}</pre>
+    <div class="mt-3 pt-3 border-t border-dashed text-sm font-semibold">${esc(p.foot)}</div></div>
+    <div class="no-print grid grid-cols-2 gap-2 mt-3 text-sm font-semibold">
+    <button onclick="copyRc()" class="${btn}">Copy</button><button onclick="waRc()" class="${btn}">WhatsApp</button>
+    <button onclick="smsRc()" class="${btn}">SMS</button><button onclick="window.print()" class="${btn}">Print</button>
+    <button onclick="pdfRc()" class="${btn} col-span-2">Pakua PDF</button>
+    <button onclick="go('pos')" class="col-span-2 py-3 text-slate-500">Mauzo mapya</button></div>
+    ${canFin() ? `<button onclick="viewRefund()" class="no-print w-full border border-red-300 text-red-700 font-semibold rounded-lg py-2.5">↩ Rudisha / Batilisha</button>` : ''}
+    ${rc.rets.length ? `<div class="no-print mt-3"><h3 class="font-semibold mb-1 text-sm text-red-700">Marejesho yaliyofanyika</h3>${rc.rets.map(x => `<div class="bg-red-50 rounded-lg p-2 mb-1 text-sm flex justify-between"><span>${esc(x.ref_no)}${x.reason ? ' • ' + esc(x.reason) : ''}<br><span class="text-xs text-slate-400">${new Date(x.created_at).toLocaleString()}</span></span><b>${money(x.amount)}</b></div>`).join('')}</div>` : ''}
+    <div id="msg" class="no-print"></div>`);
+}
+function rcParts() {
+  const s = rc.s, ln = '-'.repeat(30);
+  return {
+    contact: ['Simu: ' + biz.phone, ...(biz.address ? [biz.address] : [])],
+    body: ['Risiti: ' + s.receipt_no, 'Tarehe: ' + new Date(s.created_at).toLocaleString(), ...(s.customer_name ? ['Mteja: ' + s.customer_name] : []), ln,
+      ...rc.items.flatMap(i => [i.name, `  ${i.qty} x ${fmt(i.unit_price)} = ${fmt(i.line_total)}`]), ln,
+      'Jumla ndogo: ' + fmt(s.subtotal), 'Punguzo: ' + fmt(s.discount), ...(Number(s.delivery_fee) > 0 ? ['Delivery: ' + fmt(s.delivery_fee)] : []), 'JUMLA: ' + biz.currency + ' ' + fmt(s.total), 'Malipo: ' + PM[s.payment_method],
+      'Kilicholipwa: ' + fmt(s.amount_paid), ...(s.payment_method === 'credit' ? ['DENI: ' + fmt(s.balance_due)] : ['Chenji: ' + fmt(s.change_amount)])],
+    foot: biz.receipt_footer || 'Asante kwa kununua!'
+  };
+}
+function rcText(md) {
+  const p = rcParts(), B = t => md ? '*' + t + '*' : t, I = t => md ? '_' + t + '_' : t;
+  return [B(biz.name), ...(biz.business_subtitle ? [biz.business_subtitle] : []), ...(biz.motto ? [I(biz.motto)] : []), ...p.contact,
+    '-'.repeat(30), ...p.body, '', p.foot].join('\n');
+}
+function phoneNo() { return normPhone(rc.s.customer_phone); }
+function copyRc() {
+  const t = rcText(), ok = () => msg('Risiti imenakiliwa ✅', true);
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(() => msg('Imeshindwa kunakili'));
+  else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); }
+}
+function waRc() { window.open('https://wa.me/' + phoneNo() + '?text=' + encodeURIComponent(rcText(true)), '_blank'); }
+function smsRc() { location.href = 'sms:' + phoneNo() + '?body=' + encodeURIComponent(rcText()); }
+async function circleImg(u) {
+  const b = await (await fetch(u)).blob();
+  const src = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const S = 400, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'); x.beginPath(); x.arc(S / 2, S / 2, S / 2, 0, 7); x.clip();
+  const e = eff(biz), k = Math.max(S / im.width, S / im.height) * e.z, w = im.width * k, h = im.height * k;
+  x.drawImage(im, (S - w) / 2 + e.x / 100 * S, (S - h) / 2 + e.y / 100 * S, w, h);
+  return c.toDataURL('image/png');
+}
+async function pdfRc(p0, nm0) {
+  try {
+    const { jsPDF } = window.jspdf, p = p0 || rcParts(), W = 80, m = 5, cx = W / 2; let img = null;
+    if (biz.logo_url) { try { img = await circleImg(biz.logo_url); } catch (e) {} }
+    const mk = h => new jsPDF({ unit: 'mm', format: [W, h] });
+    const draw = d => {
+      let y = 6; d.setFillColor(brandRGB[0], brandRGB[1], brandRGB[2]); d.rect(0, 0, W, 2.5, 'F'); y = 9;
+      if (img) { d.addImage(img, 'PNG', cx - 12, y, 24, 24); y += 29; }
+      const put = (txt, sz, st, ctr) => { d.setFont('courier', st); d.setFontSize(sz);
+        d.splitTextToSize(txt || ' ', W - 2 * m).forEach(l => { y += sz * 0.4; ctr ? d.text(l, cx, y, { align: 'center' }) : d.text(l, m, y); y += sz * 0.1; }); };
+      put(biz.name, 13, 'bold', 1);
+      if (biz.business_subtitle) put(biz.business_subtitle, 8, 'normal', 1);
+      if (biz.motto) put(biz.motto, 8, 'italic', 1);
+      p.contact.forEach(c => put(c, 8, 'normal', 1));
+      y += 2; p.body.forEach(l => put(l, 9, 'normal', 0));
+      y += 3; put(p.foot, 9, 'bold', 1);
+      return y + 6;
+    };
+    const H = draw(mk(500)), d = mk(H); draw(d);
+    const safe = (biz.name || 'DeeBiz').trim().replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '') || 'DeeBiz';
+    d.save(`${safe}_${nm0 || 'Risiti_' + rc.s.receipt_no}.pdf`);
+  } catch (e) { msg('PDF imeshindwa: ' + e.message); }
+}
+
+let custs = [];
+const canCust = () => ['owner', 'manager'].includes(profile.role);
+async function loadCusts() { const r = await sb.from('customers').select('*').order('name'); custs = r.data || []; }
+function custTab() {
+  if (ctab === 'inv') return invTab();
+  shell(`${segHtml()}<div class="flex gap-2 mb-3"><input id="cq" oninput="clist()" placeholder="Tafuta mteja..." class="${inp} flex-1">${canCust() ? '<button onclick="viewCustForm()" class="bg-indigo-600 text-white rounded-lg px-4 font-bold">+</button>' : ''}</div><div id="clst"></div>`);
+  clist();
+}
+function clist() {
+  const q = ($('cq').value || '').toLowerCase();
+  $('clst').innerHTML = custs.filter(c => !q || (c.name + ' ' + (c.phone || '')).toLowerCase().includes(q)).map(c =>
+    `<button onclick="viewCust('${c.id}')" class="w-full text-left bg-white rounded-xl shadow p-3 mb-2 flex justify-between"><span><b>${esc(c.name)}</b><br><span class="text-xs text-slate-500">${esc(c.phone || '')}</span></span>
+    <span class="text-right text-sm ${c.balance > 0 ? 'text-red-600 font-bold' : 'text-slate-400'}">${money(c.balance)}<br><span class="text-xs font-normal text-slate-400">kikomo ${fmt(c.credit_limit)}</span></span></button>`).join('')
+    || '<p class="text-center text-slate-400 py-8">Hakuna wateja</p>';
+}
+function viewCustForm(id) {
+  const c = id ? custs.find(x => x.id === id) : { credit_limit: 0 };
+  render(`<form onsubmit="saveCust(event,'${id || ''}')" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-3">${id ? 'Hariri Mteja' : 'Mteja Mpya'}</h2>
+    ${fld('Jina', 'name', c.name, 'text', 'required minlength="2"')}${fld('Simu', 'phone', c.phone, 'tel')}${fld('Barua pepe', 'email', c.email, 'email')}${fld('Anwani', 'address', c.address)}
+    ${fld('Kikomo cha mkopo (0 = hakuna mkopo)', 'credit_limit', c.credit_limit, 'number', 'min="0" step="any" required')}
+    <button id="go" class="${btn}">Hifadhi</button>
+    ${id ? `<button type="button" onclick="delCust('${id}')" class="w-full mt-2 py-2 text-red-600 text-sm">Futa mteja (deni liwe 0)</button>` : ''}
+    <button type="button" onclick="${id ? `viewCust('${id}')` : "go('cust')"}" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveCust(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), name = f.get('name').trim(), lim = parseFloat(f.get('credit_limit'));
+  if (name.length < 2) return msg('Jina ni fupi mno');
+  if (isNaN(lim) || lim < 0) return msg('Kikomo kiwe 0 au zaidi');
+  $('go').disabled = true;
+  const v = { name, phone: (f.get('phone') || '').trim() || null, email: (f.get('email') || '').trim() || null, address: (f.get('address') || '').trim() || null, credit_limit: lim };
+  let r;
+  if (id) { r = await sb.from('customers').update(v).eq('id', id).select(); if (!r.error && !r.data.length) r = { error: { message: 'Huna ruhusa ya kuhariri' } }; }
+  else r = await sb.from('customers').insert({ ...v, business_id: biz.id }).select();
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  await loadCusts(); id ? viewCust(id) : go('cust');
+}
+async function delCust(id) {
+  if (!confirm('Futa mteja huyu?')) return;
+  const r = await sb.from('customers').delete().eq('id', id).select();
+  if (r.error || !r.data.length) return msg(r.error ? r.error.message : 'Haiwezi kufutwa: ana deni au huna ruhusa');
+  await loadCusts(); go('cust');
+}
+async function viewCust(id) {
+  const c = custs.find(x => x.id === id);
+  const [s, p] = await Promise.all([sb.from('sales').select('id,receipt_no,total,balance_due,created_at').eq('customer_id', id).order('created_at', { ascending: false }).limit(30),
+    sb.from('customer_payments').select('amount,method,note,created_at').eq('customer_id', id).order('created_at', { ascending: false }).limit(30)]);
+  const ev = [...(s.data || []).map(x => ({ t: x.created_at, h: `<button onclick="viewReceipt('${x.id}')" class="underline">${esc(x.receipt_no)}</button> • mauzo ${fmt(x.total)}${x.balance_due > 0 ? ` (deni ${fmt(x.balance_due)})` : ''}` })),
+    ...(p.data || []).map(x => ({ t: x.created_at, h: `<b class="text-green-700">Malipo ${fmt(x.amount)}</b> • ${esc(PM[x.method] || x.method)}${x.note ? ' • ' + esc(x.note) : ''}` }))].sort((a, b) => b.t.localeCompare(a.t));
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><div class="flex justify-between"><div><h2 class="font-bold text-lg">${esc(c.name)}</h2><div class="text-xs text-slate-500">${esc(c.phone || '')} ${esc(c.email || '')}</div><div class="text-xs text-slate-500">${esc(c.address || '')}</div></div>
+    ${canCust() ? `<button onclick="viewCustForm('${id}')" class="text-sm text-indigo-700 underline">Hariri</button>` : ''}</div>
+    <div class="mt-3 text-sm">Deni: <b class="text-xl ${c.balance > 0 ? 'text-red-600' : ''}">${money(c.balance)}</b> <span class="text-slate-400">• kikomo ${fmt(c.credit_limit)}</span></div></div>
+    ${c.balance > 0 ? `<form onsubmit="payCust(event,'${id}')" class="bg-white p-4 rounded-xl shadow mt-3"><h3 class="font-semibold mb-2">Pokea malipo ya deni</h3>
+    ${fld('Kiasi', 'amount', '', 'number', `min="1" max="${c.balance}" step="any" required`)}
+    <label class="block mb-3"><span class="text-sm font-medium">Njia</span><select name="method" class="${inp} mt-1">${Object.entries(PM).filter(([k]) => k !== 'credit').map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+    ${fld('Maelezo (hiari)', 'note')}<button id="go" class="${btn}">Rekodi Malipo</button><div id="msg"></div></form>` : ''}
+    <button onclick="newInv('${id}')" class="${btn} mt-3 text-sm">+ Tengeneza Invoice</button>
+    <h3 class="font-semibold mt-4 mb-2">Historia</h3>${ev.map(e => `<div class="bg-white rounded-lg p-3 mb-2 text-sm">${e.h}<div class="text-xs text-slate-400">${new Date(e.t).toLocaleString()}</div></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna historia bado</p>'}
+    <button onclick="go('cust')" class="w-full py-3 text-slate-500">Rudi</button>`);
+}
+async function payCust(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), a = parseFloat(f.get('amount')), c = custs.find(x => x.id === id);
+  if (!a || a <= 0 || a > c.balance) return msg('Kiasi kiwe zaidi ya 0 na kisizidi deni');
+  $('go').disabled = true;
+  const r = await sb.rpc('record_payment', { p_customer: id, p_amount: a, p_method: f.get('method'), p_note: f.get('note') });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  await loadCusts(); viewCust(id);
+}
+
+let debts = [], buyers = [], mtab = 'debt', cmp = null, ofr = { on: '', od: '', oo: '' };
+function normPhone(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('255')) return d.length === 12 ? d : '';
+  if (d.startsWith('0') && d.length === 10) return '255' + d.slice(1);
+  if (d.length === 9 && /^[67]/.test(d)) return '255' + d;
+  return d.length >= 11 && d.length <= 15 && !d.startsWith('0') ? d : '';
+}
+const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+const bv = () => ({ biashara: biz.name, simu: biz.phone, anwani: biz.address || '' });
+const CARE = [
+  { l: 'Baada ya manunuzi', t: 'Habari {jina}! Asante kwa kununua {biashara}. Tunatumaini umeridhika na bidhaa/huduma yetu. Karibu tena wakati wowote 😊\n\n{biashara} • {simu}' },
+  { l: 'Kuwajulia hali', t: 'Habari za siku {jina}? Tunakujulia hali kutoka {biashara}. Tunakutakia siku njema na baraka tele. Ukihitaji huduma yoyote, tuko tayari kukuhudumia.\n\n{biashara} • {simu}' },
+  { l: 'Kuomba maoni', t: 'Habari {jina}, tungependa kusikia maoni yako kuhusu bidhaa ulizonunua kwetu. Maoni yako yanatusaidia kukuhudumia vizuri zaidi. Asante sana!\n\n{biashara} • {simu}' }
+];
+async function loadDebts() {
+  const owing = custs.filter(c => c.balance > 0); debts = [];
+  if (!owing.length) return;
+  const r = await sb.from('sales').select('receipt_no,created_at,customer_id').eq('payment_method', 'credit').in('customer_id', owing.map(c => c.id)).order('created_at', { ascending: false });
+  const by = {}; (r.data || []).forEach(x => (by[x.customer_id] = by[x.customer_id] || []).push(x));
+  debts = owing.map(c => ({ c, sales: by[c.id] || [] })).sort((a, b) => b.c.balance - a.c.balance);
+}
+async function loadBuyers() {
+  const r = await sb.from('sales').select('customer_name,customer_phone,created_at').order('created_at', { ascending: false }).limit(1000), m = new Map();
+  (r.data || []).forEach(x => {
+    if (!x.customer_name && !x.customer_phone) return;
+    const k = normPhone(x.customer_phone) || (x.customer_name || '').toLowerCase();
+    if (!m.has(k)) m.set(k, { name: x.customer_name || '', phone: x.customer_phone || '', last: x.created_at });
+    else if (!m.get(k).name && x.customer_name) m.get(k).name = x.customer_name;
+  });
+  custs.forEach(c => { const k = normPhone(c.phone) || c.name.toLowerCase(); if (!m.has(k)) m.set(k, { name: c.name, phone: c.phone || '', last: null }); else m.get(k).name = c.name; });
+  buyers = [...m.values()].sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+}
+function msgTab() {
+  const t = [['debt', 'Madeni'], ['care', 'Wajulie Hali'], ['offer', 'Ofa Mpya']];
+  shell(`<div class="flex bg-slate-100 rounded-lg p-1 text-xs font-semibold mb-3">${t.map(([k, l]) => `<button onclick="mtab='${k}';msgTab()" class="flex-1 py-2 rounded-md ${mtab === k ? 'bg-white shadow' : 'text-slate-500'}">${l}</button>`).join('')}</div>${mtab === 'debt' ? debtHtml() : mtab === 'care' ? careHtml() : offerHtml()}`);
+  if (mtab === 'care') clist2();
+}
+function debtHtml() {
+  if (!debts.length) return '<p class="text-center text-slate-400 py-8">Hakuna wateja wenye deni 🎉</p>';
+  return `<div class="text-sm mb-2">Jumla ya madeni: <b class="text-red-600">${money(debts.reduce((s, d) => s + Number(d.c.balance), 0))}</b> • wateja ${debts.length}</div>` + debts.map(d => {
+    const c = d.c, ph = normPhone(c.phone), l = d.sales[0];
+    return `<div class="bg-white rounded-xl shadow p-3 mb-2"><div class="flex justify-between gap-2"><div class="min-w-0"><b>${esc(c.name)}</b>
+      <div class="text-xs ${ph ? 'text-slate-500' : 'text-red-500'}">${c.phone ? esc(c.phone) + (ph ? ' → +' + ph : ' (namba si sahihi)') : 'Hana namba ya simu'}</div>
+      <div class="text-xs text-slate-400">${l ? 'Risiti ya mkopo: ' + esc(l.receipt_no) + ' • ' + new Date(l.created_at).toLocaleDateString() + (d.sales.length > 1 ? ` (+${d.sales.length - 1} nyingine)` : '') : 'Hakuna risiti ya mkopo inayoonekana'}</div></div>
+      <b class="text-red-600 whitespace-nowrap">${money(c.balance)}</b></div><button onclick="viewDebt('${c.id}')" class="${btn} mt-2 text-sm">Kumbusha</button></div>`;
+  }).join('');
+}
+function viewDebt(id) {
+  const d = debts.find(x => x.c.id === id), c = d.c, l = d.sales[0], deni = biz.currency + ' ' + fmt(c.balance);
+  const v = { ...bv(), jina: c.name, risiti: d.sales.slice(0, 3).map(x => x.receipt_no).join(', '), tarehe: l ? new Date(l.created_at).toLocaleDateString() : '' };
+  const text = `Habari ${v.jina}, tunatumaini u mzima. Tunakukumbusha kwa heshima kuhusu deni lako la ${deni}${v.risiti ? ` (risiti ${v.risiti}${v.tarehe ? ', ' + v.tarehe : ''})` : ''}. Tafadhali kamilisha malipo mapema kadri uwezavyo. Asante kwa ushirikiano wako.\n\n${v.biashara}\nSimu: ${v.simu}`;
+  viewComposer({ title: 'Ukumbusho wa deni: ' + c.name, sub: 'Deni lililobaki: ' + deni, phone: c.phone, text });
+}
+function careHtml() {
+  return `<input id="cs" oninput="clist2()" placeholder="Tafuta mteja (jina au simu)" class="${inp} mb-2"><p class="text-xs text-slate-400 mb-2">Wateja walionunua awali (walio na jina/namba kwenye mauzo) na wateja uliowaandikisha.</p><div id="cl2"></div>`;
+}
+function clist2() {
+  const q = ($('cs').value || '').toLowerCase();
+  $('cl2').innerHTML = buyers.map((b, i) => ({ b, i })).filter(x => !q || (x.b.name + ' ' + x.b.phone).toLowerCase().includes(q)).slice(0, 40).map(({ b, i }) =>
+    `<button onclick="viewCare(${i})" class="w-full text-left bg-white rounded-xl shadow p-3 mb-2 flex justify-between"><span><b>${esc(b.name || '(bila jina)')}</b><br><span class="text-xs ${normPhone(b.phone) ? 'text-slate-500' : 'text-red-500'}">${esc(b.phone || 'Hana namba')}</span></span><span class="text-xs text-slate-400 self-center">${b.last ? 'Alinunua ' + new Date(b.last).toLocaleDateString() : ''}</span></button>`).join('')
+    || '<p class="text-center text-slate-400 py-8">Hakuna wateja bado</p>';
+}
+function viewCare(i) {
+  const b = buyers[i], v = { ...bv(), jina: b.name || 'mteja wetu' };
+  viewComposer({ title: 'Kumjulia hali: ' + (b.name || 'mteja'), phone: b.phone, vars: v, tpls: CARE, text: fill(CARE[0].t, v) });
+}
+function offerHtml() {
+  return `<div class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-1">Bidhaa Mpya na Ofa</h2><p class="text-xs text-slate-500 mb-3">Andika au chagua bidhaa, kisha tengeneza tangazo.</p>
+  <label class="block mb-3 text-sm font-medium">Ongeza kutoka bidhaa zako<select onchange="addOffer(this)" class="${inp} mt-1"><option value="">— chagua —</option>${prods.map(p => `<option value="${p.id}">${esc(p.name)} (${fmt(p.sell_price)})</option>`).join('')}</select></label>
+  <label class="block mb-3 text-sm font-medium">Bidhaa mpya (mstari mmoja kwa kila bidhaa)<textarea id="on" rows="4" placeholder="Mfano: Taa za dari — ${esc(biz.currency)} 45,000" class="${inp} mt-1">${esc(ofr.on)}</textarea></label>
+  <label class="block mb-3 text-sm font-medium">Maelezo (hiari)<textarea id="od" rows="2" class="${inp} mt-1">${esc(ofr.od)}</textarea></label>
+  <label class="block mb-3 text-sm font-medium">Ofa / punguzo (hiari)<input id="oo" value="${esc(ofr.oo)}" placeholder="Mfano: Punguzo la 10% hadi Ijumaa" class="${inp} mt-1"></label>
+  <button onclick="buildOffer()" class="${btn}">Tengeneza Ujumbe</button><div id="msg"></div></div>`;
+}
+function addOffer(sel) {
+  const p = prods.find(x => x.id === sel.value); if (!p) return;
+  const ta = $('on'); ta.value += (ta.value && !ta.value.endsWith('\n') ? '\n' : '') + `• ${p.name} — ${biz.currency} ${fmt(p.sell_price)}`; sel.value = '';
+}
+function buildOffer() {
+  ofr = { on: $('on').value.trim(), od: $('od').value.trim(), oo: $('oo').value.trim() };
+  if (!ofr.on) return msg('Andika au chagua angalau bidhaa moja mpya');
+  const text = [`✨ ${biz.name.toUpperCase()} ✨`, ...(biz.business_subtitle ? [biz.business_subtitle] : []), '', '🆕 BIDHAA MPYA', ofr.on,
+    ...(ofr.od ? ['', ofr.od] : []), ...(ofr.oo ? ['', '🎁 OFA: ' + ofr.oo] : []), '', '📞 Wasiliana nasi: ' + biz.phone,
+    ...(biz.address ? ['📍 ' + biz.address] : []), ...(biz.motto ? ['', biz.motto] : [])].join('\n');
+  viewComposer({ title: 'Tangazo la Bidhaa Mpya', sub: 'Acha namba tupu ili uchague mpokeaji ndani ya WhatsApp/SMS', phone: '', text });
+}
+function viewComposer(o) {
+  cmp = o;
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold">${esc(o.title)}</h2><div class="text-xs text-slate-500 mb-3">${esc(o.sub || '')}</div>
+    ${o.tpls ? `<label class="block mb-3 text-sm font-medium">Template<select id="tp" onchange="useTpl()" class="${inp} mt-1">${o.tpls.map((t, i) => `<option value="${i}">${esc(t.l)}</option>`).join('')}</select></label>` : ''}
+    <label class="block mb-1 text-sm font-medium">Namba ya simu<input id="mp" type="tel" value="${esc(o.phone || '')}" oninput="chkPhone()" class="${inp} mt-1"></label><div id="pw" class="text-xs mb-3"></div>
+    <label class="block mb-3 text-sm font-medium">Ujumbe (unaweza kuuhariri)<textarea id="mt" rows="10" class="${inp} mt-1">${esc(o.text)}</textarea></label>
+    <div class="grid grid-cols-3 gap-2 text-sm font-semibold"><button onclick="sendMsg('wa')" class="${btn}">WhatsApp</button><button onclick="sendMsg('sms')" class="${btn}">SMS</button><button onclick="sendMsg('copy')" class="${btn}">Copy</button></div>
+    <div id="msg"></div><button onclick="msgTab()" class="w-full py-3 text-slate-500">Rudi</button></div>`);
+  chkPhone();
+}
+function useTpl() { $('mt').value = fill(cmp.tpls[$('tp').value].t, cmp.vars); }
+function chkPhone() {
+  const raw = $('mp').value.trim(), n = normPhone(raw), w = $('pw');
+  w.textContent = !raw ? 'Bila namba: utachagua mpokeaji ndani ya WhatsApp/SMS.' : n ? 'Itatumwa kwa +' + n : 'Namba haionekani sahihi (mfano 0754123456 au 255754123456)';
+  w.className = 'text-xs mb-3 ' + (!raw || n ? 'text-slate-500' : 'text-red-600');
+}
+function sendMsg(k) {
+  const t = $('mt').value.trim(), raw = $('mp').value.trim(), n = normPhone(raw);
+  if (!t) return msg('Ujumbe ni tupu');
+  if (k === 'copy') {
+    const ok = () => msg('Ujumbe umenakiliwa ✅', true);
+    if (navigator.clipboard) return navigator.clipboard.writeText(t).then(ok).catch(() => msg('Imeshindwa kunakili'));
+    const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); return ok();
+  }
+  if (raw && !n) return msg('Namba ya simu si sahihi');
+  if (k === 'wa') window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank');
+  else location.href = 'sms:' + (n ? '+' + n : '') + '?body=' + encodeURIComponent(t);
+}
+
+let ctab = 'cust', invs = [], inv = null, iv = null, ivf = '';
+const fmtD = d => new Date(d + 'T00:00:00').toLocaleDateString();
+const plusDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function segHtml() {
+  return `<div class="flex bg-slate-100 rounded-lg p-1 text-xs font-semibold mb-3">${[['cust', 'Wateja'], ['inv', 'Invoice']].map(([k, l]) => `<button onclick="ctab='${k}';custTab()" class="flex-1 py-2 rounded-md ${ctab === k ? 'bg-white shadow' : 'text-slate-500'}">${l}</button>`).join('')}</div>`;
+}
+async function loadInvs() { const r = await sb.from('invoices').select('*').order('created_at', { ascending: false }).limit(300); invs = r.data || []; }
+function ivState(v) {
+  const bal = Number(v.total) - Number(v.amount_paid);
+  if (bal <= 0) return ['Imelipwa', 'bg-green-100 text-green-700'];
+  if (v.due_date && new Date(v.due_date + 'T23:59:59') < new Date()) return ['Imechelewa', 'bg-red-100 text-red-700'];
+  return v.status === 'partial' ? ['Imelipwa Kiasi', 'bg-yellow-100 text-yellow-700'] : ['Haijalipwa', 'bg-slate-200 text-slate-700'];
+}
+function invTab() {
+  shell(`${segHtml()}<div class="flex gap-2 mb-2"><input id="iq" oninput="ilist()" placeholder="Tafuta namba au mteja" class="${inp} flex-1"><button onclick="newInv()" class="bg-indigo-600 text-white rounded-lg px-4 font-bold">+</button></div>
+    <select id="isf" onchange="ilist()" class="${inp} mb-3"><option value="">Zote</option><option>Haijalipwa</option><option>Imelipwa Kiasi</option><option>Imechelewa</option><option>Imelipwa</option></select><div id="ilst"></div>`);
+  ilist();
+}
+function ilist() {
+  const q = ($('iq').value || '').toLowerCase(), f = $('isf').value;
+  $('ilst').innerHTML = invs.filter(v => (!f || ivState(v)[0] === f) && (!q || (v.invoice_no + ' ' + (v.customer_name || '')).toLowerCase().includes(q))).map(v => {
+    const s = ivState(v);
+    return `<button onclick="viewInv('${v.id}')" class="w-full text-left bg-white rounded-xl shadow p-3 mb-2 flex justify-between"><span><b>${esc(v.invoice_no)}</b><br><span class="text-xs text-slate-500">${esc(v.customer_name || '-')} • mwisho ${fmtD(v.due_date)}</span></span>
+    <span class="text-right text-sm"><b>${money(v.total)}</b><br><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${s[1]}">${s[0]}</span></span></button>`;
+  }).join('') || '<p class="text-center text-slate-400 py-8">Hakuna invoice</p>';
+}
+function newInv(cid) {
+  const c = cid ? custs.find(x => x.id === cid) : null;
+  inv = { items: [], cid: cid || '', name: c ? c.name : '', phone: c ? (c.phone || '') : '', due: plusDays(14), disc: 0, tax: Number(biz.tax_rate) || 0, notes: '' };
+  viewInvForm();
+}
+function ivCalc() {
+  const s = inv.items.reduce((a, i) => a + i.qty * i.price, 0), d = Math.min(Math.max(+inv.disc || 0, 0), s), t = (s - d) * (+inv.tax || 0) / 100;
+  return { s, d, t, total: s - d + t };
+}
+function viewInvForm() {
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-3">Invoice Mpya</h2>
+  <label class="block mb-3 text-sm font-medium">Mteja<select onchange="ivCust(this.value)" class="${inp} mt-1"><option value="">— chagua, au andika chini —</option>${custs.map(c => `<option value="${c.id}" ${c.id === inv.cid ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <div class="grid grid-cols-2 gap-2 mb-3"><input id="in" value="${esc(inv.name)}" oninput="inv.name=this.value" placeholder="Jina la mteja" class="${inp}"><input id="iph" type="tel" value="${esc(inv.phone)}" oninput="inv.phone=this.value" placeholder="Simu 0754..." class="${inp}"></div>
+  <label class="block mb-3 text-sm font-medium">Tarehe ya mwisho ya kulipa<input type="date" value="${inv.due}" oninput="inv.due=this.value" class="${inp} mt-1"></label>
+  <div class="border rounded-lg p-3 mb-3 bg-slate-50"><div class="text-sm font-medium mb-2">Ongeza kipengee</div>
+    <select id="isel" onchange="ivPick(this.value)" class="${inp} mb-2"><option value="">— chagua bidhaa (hiari) —</option>${prods.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <input id="idesc" placeholder="Maelezo ya bidhaa/huduma" class="${inp} mb-2"><div class="grid grid-cols-2 gap-2"><input id="iqty" type="number" min="0" step="any" value="1" class="${inp}"><input id="iprc" type="number" min="0" step="any" placeholder="Bei" class="${inp}"></div>
+    <button type="button" onclick="addIvItem()" class="w-full mt-2 border border-indigo-600 text-indigo-700 rounded-lg py-2 text-sm font-semibold">+ Ongeza</button></div>
+  <div id="iit"></div>
+  <div class="grid grid-cols-2 gap-2 mt-3"><label class="text-sm">Punguzo<input type="number" min="0" step="any" value="${inv.disc}" oninput="inv.disc=this.value;ivTot()" class="${inp} mt-1"></label><label class="text-sm">Kodi (%)<input type="number" min="0" max="100" step="any" value="${inv.tax}" oninput="inv.tax=this.value;ivTot()" class="${inp} mt-1"></label></div>
+  <label class="block mt-3 text-sm">Maelezo (hiari)<input value="${esc(inv.notes)}" oninput="inv.notes=this.value" class="${inp} mt-1"></label>
+  <div id="itot" class="mt-3 text-sm"></div><button id="go" onclick="saveInv()" class="${btn} mt-3">Hifadhi Invoice</button>
+  <button onclick="custTab()" class="w-full py-3 text-slate-500">Ghairi</button><div id="msg"></div></div>`);
+  ivItems();
+}
+function ivCust(id) {
+  const c = custs.find(x => x.id === id); inv.cid = id || '';
+  if (c) { inv.name = c.name; inv.phone = c.phone || ''; $('in').value = inv.name; $('iph').value = inv.phone; }
+}
+function ivPick(id) { const p = prods.find(x => x.id === id); if (p) { $('idesc').value = p.name; $('iprc').value = p.sell_price; } }
+function addIvItem() {
+  const d = $('idesc').value.trim(), q = parseFloat($('iqty').value), p = parseFloat($('iprc').value);
+  if (!d || !(q > 0) || isNaN(p) || p < 0) return msg('Weka maelezo, idadi (>0) na bei sahihi');
+  inv.items.push({ d, qty: q, price: p }); $('idesc').value = ''; $('iprc').value = ''; $('iqty').value = 1; $('isel').value = ''; msg(''); ivItems();
+}
+function ivItems() {
+  $('iit').innerHTML = inv.items.map((i, k) => `<div class="flex items-center justify-between py-1.5 border-b text-sm"><span class="flex-1 min-w-0 truncate">${esc(i.d)}<br><span class="text-xs text-slate-400">${fmt(i.qty)} x ${fmt(i.price)}</span></span><b class="mx-2">${fmt(i.qty * i.price)}</b><button onclick="inv.items.splice(${k},1);ivItems()" class="text-red-600 px-2">✕</button></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna vipengee bado</p>';
+  ivTot();
+}
+function ivTot() {
+  const c = ivCalc();
+  $('itot').innerHTML = `<div class="flex justify-between"><span>Jumla ndogo</span><span>${fmt(c.s)}</span></div><div class="flex justify-between"><span>Punguzo</span><span>${fmt(c.d)}</span></div><div class="flex justify-between"><span>Kodi</span><span>${fmt(c.t)}</span></div><div class="flex justify-between text-lg font-bold"><span>JUMLA</span><span>${money(c.total)}</span></div>`;
+}
+async function saveInv() {
+  if (!inv.items.length) return msg('Ongeza angalau kipengee kimoja');
+  if (!inv.due) return msg('Weka tarehe ya mwisho ya kulipa');
+  if (inv.phone.trim() && !normPhone(inv.phone)) return msg('Namba ya simu ya mteja si sahihi');
+  $('go').disabled = true; msg('Inahifadhi...', true);
+  const r = await sb.rpc('create_invoice', { p_customer: inv.cid || null, p_cname: inv.name, p_cphone: inv.phone, p_due: inv.due,
+    p_items: inv.items.map(i => ({ description: i.d, qty: i.qty, unit_price: i.price })), p_discount: +inv.disc || 0, p_tax_rate: +inv.tax || 0, p_notes: inv.notes });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  await loadInvs(); viewInv(r.data);
+}
+async function viewInv(id) {
+  const [a, b, c] = await Promise.all([sb.from('invoices').select('*').eq('id', id).single(), sb.from('invoice_items').select('description,qty,unit_price,line_total').eq('invoice_id', id),
+    sb.from('invoice_payments').select('amount,method,note,created_at').eq('invoice_id', id).order('created_at', { ascending: false })]);
+  if (a.error) return alert(a.error.message);
+  iv = { v: a.data, items: b.data || [], pays: c.data || [] };
+  const v = iv.v, p = ivParts(), bal = Number(v.total) - Number(v.amount_paid), s = ivState(v);
+  shell(`<div class="rcard bg-white p-4 rounded-xl shadow text-center">${circ(biz.logo_url, 80)}
+    <div class="text-xl font-extrabold mt-2 break-words">${esc(biz.name)}</div>
+    ${biz.business_subtitle ? `<div class="text-sm text-slate-700">${esc(biz.business_subtitle)}</div>` : ''}${biz.motto ? `<div class="text-sm text-slate-600" style="font-style:italic">${esc(biz.motto)}</div>` : ''}
+    <div class="text-xs text-slate-500 mt-1">${p.contact.map(x => esc(x)).join('<br>')}</div>
+    <div class="mt-3"><span class="px-3 py-1 rounded-full text-xs font-bold ${s[1]}">${s[0]}</span></div>
+    <pre class="text-xs font-mono whitespace-pre-wrap text-left mt-3 pt-3 border-t border-dashed">${esc(p.body.join('\n'))}</pre>
+    <div class="mt-3 pt-3 border-t border-dashed text-sm font-semibold">${esc(p.foot)}</div></div>
+    <div class="no-print grid grid-cols-2 gap-2 mt-3 text-sm font-semibold"><button onclick="ivShare('copy')" class="${btn}">Copy</button><button onclick="ivShare('wa')" class="${btn}">WhatsApp</button>
+    <button onclick="ivShare('sms')" class="${btn}">SMS</button><button onclick="window.print()" class="${btn}">Print</button>
+    <button onclick="pdfRc(ivParts(),'Invoice_'+iv.v.invoice_no)" class="${btn} col-span-2">Pakua PDF</button></div>
+    ${bal > 0 ? `<form onsubmit="payInv(event)" class="no-print bg-white p-4 rounded-xl shadow mt-3"><h3 class="font-semibold mb-2">Rekodi malipo (baki ${money(bal)})</h3>
+    ${fld('Kiasi', 'amount', '', 'number', `min="1" max="${bal}" step="any" required`)}<label class="block mb-3"><span class="text-sm font-medium">Njia</span><select name="method" class="${inp} mt-1">${Object.entries(PM).filter(([k]) => k !== 'credit').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    ${fld('Maelezo (hiari)', 'note')}<button id="go" class="${btn}">Rekodi Malipo</button></form>` : ''}
+    ${iv.pays.length ? `<div class="no-print mt-3"><h3 class="font-semibold mb-2 text-sm">Malipo yaliyopokelewa</h3>${iv.pays.map(x => `<div class="bg-white rounded-lg p-2 mb-1 text-sm flex justify-between"><span>${esc(PM[x.method] || x.method)}${x.note ? ' • ' + esc(x.note) : ''}<br><span class="text-xs text-slate-400">${new Date(x.created_at).toLocaleString()}</span></span><b class="text-green-700">${fmt(x.amount)}</b></div>`).join('')}</div>` : ''}
+    <div id="msg" class="no-print"></div><button onclick="custTab()" class="no-print w-full py-3 text-slate-500">Rudi</button>`);
+}
+function ivParts() {
+  const v = iv.v, ln = '-'.repeat(30), bal = Number(v.total) - Number(v.amount_paid);
+  return {
+    contact: ['Simu: ' + biz.phone, ...(biz.address ? [biz.address] : [])],
+    body: ['INVOICE: ' + v.invoice_no, 'Tarehe: ' + fmtD(v.issue_date), 'Mwisho wa kulipa: ' + fmtD(v.due_date), 'Mteja: ' + (v.customer_name || '-'), ...(v.customer_phone ? ['Simu ya mteja: ' + v.customer_phone] : []), ln,
+      ...iv.items.flatMap(i => [i.description, `  ${fmt(i.qty)} x ${fmt(i.unit_price)} = ${fmt(i.line_total)}`]), ln,
+      'Jumla ndogo: ' + fmt(v.subtotal), 'Punguzo: ' + fmt(v.discount), ...(Number(v.tax_amount) > 0 ? [`Kodi (${Number(v.tax_rate)}%): ` + fmt(v.tax_amount)] : []),
+      'JUMLA: ' + biz.currency + ' ' + fmt(v.total), 'Kilicholipwa: ' + fmt(v.amount_paid), 'BAKI: ' + biz.currency + ' ' + fmt(bal), 'Hali: ' + ivState(v)[0], ...(v.notes ? ['', 'Maelezo: ' + v.notes] : [])],
+    foot: biz.receipt_footer || 'Asante kwa biashara yako!'
+  };
+}
+function ivShare(k) {
+  const p = ivParts(), md = k === 'wa', B = t => md ? '*' + t + '*' : t, I = t => md ? '_' + t + '_' : t;
+  const t = [B(biz.name), ...(biz.business_subtitle ? [biz.business_subtitle] : []), ...(biz.motto ? [I(biz.motto)] : []), ...p.contact, '-'.repeat(30), ...p.body, '', p.foot].join('\n');
+  const n = normPhone(iv.v.customer_phone);
+  if (k === 'copy') {
+    const ok = () => msg('Invoice imenakiliwa ✅', true);
+    if (navigator.clipboard) return navigator.clipboard.writeText(t).then(ok).catch(() => msg('Imeshindwa kunakili'));
+    const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); return ok();
+  }
+  if (iv.v.customer_phone && !n) return msg('Namba ya mteja si sahihi');
+  if (k === 'wa') window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank');
+  else location.href = 'sms:' + (n ? '+' + n : '') + '?body=' + encodeURIComponent(t);
+}
+async function payInv(e) {
+  e.preventDefault();
+  const f = new FormData(e.target), a = parseFloat(f.get('amount')), bal = Number(iv.v.total) - Number(iv.v.amount_paid);
+  if (!a || a <= 0 || a > bal) return msg('Kiasi kiwe zaidi ya 0 na kisizidi baki');
+  $('go').disabled = true;
+  const r = await sb.rpc('record_invoice_payment', { p_invoice: iv.v.id, p_amount: a, p_method: f.get('method'), p_note: f.get('note') });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  await loadInvs(); viewInv(iv.v.id);
+}
+
+let ptab = 'prod', sups = [], pur = null;
+const canSup = () => ['owner', 'manager', 'stock_manager'].includes(profile.role);
+const canPaySup = () => ['owner', 'manager'].includes(profile.role);
+async function loadSups() { const r = await sb.from('suppliers').select('*').order('name'); sups = r.data || []; }
+function psegHtml() {
+  if (!canSup()) return '';
+  return `<div class="flex bg-slate-100 rounded-lg p-1 text-xs font-semibold mb-3">${[['prod', 'Bidhaa'], ['sup', 'Wasambazaji']].map(([k, l]) => `<button onclick="ptab='${k}';prodTab()" class="flex-1 py-2 rounded-md ${ptab === k ? 'bg-white shadow' : 'text-slate-500'}">${l}</button>`).join('')}</div>`;
+}
+function supTab() {
+  shell(`${psegHtml()}<div class="flex gap-2 mb-3"><input id="sq" oninput="slist()" placeholder="Tafuta msambazaji" class="${inp} flex-1"><button onclick="viewSupForm()" class="bg-indigo-600 text-white rounded-lg px-4 font-bold">+</button></div>
+    <div class="text-sm mb-2">Tunadaiwa: <b class="text-red-600">${money(sups.reduce((s, x) => s + Number(x.balance), 0))}</b></div><div id="slst"></div>`);
+  slist();
+}
+function slist() {
+  const q = ($('sq').value || '').toLowerCase();
+  $('slst').innerHTML = sups.filter(x => !q || (x.name + ' ' + (x.phone || '')).toLowerCase().includes(q)).map(x =>
+    `<button onclick="viewSup('${x.id}')" class="w-full text-left bg-white rounded-xl shadow p-3 mb-2 flex justify-between"><span><b>${esc(x.name)}</b><br><span class="text-xs text-slate-500">${esc(x.phone || '')}</span></span>
+    <span class="text-sm ${x.balance > 0 ? 'text-red-600 font-bold' : 'text-slate-400'} self-center">${money(x.balance)}</span></button>`).join('') || '<p class="text-center text-slate-400 py-8">Hakuna wasambazaji</p>';
+}
+function viewSupForm(id) {
+  const c = id ? sups.find(x => x.id === id) : {};
+  render(`<form onsubmit="saveSup(event,'${id || ''}')" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-3">${id ? 'Hariri Msambazaji' : 'Msambazaji Mpya'}</h2>
+    ${fld('Jina', 'name', c.name, 'text', 'required minlength="2"')}${fld('Simu', 'phone', c.phone, 'tel')}${fld('Barua pepe', 'email', c.email, 'email')}${fld('Anwani', 'address', c.address)}
+    <button id="go" class="${btn}">Hifadhi</button>${id ? `<button type="button" onclick="delSup('${id}')" class="w-full mt-2 py-2 text-red-600 text-sm">Futa (deni liwe 0)</button>` : ''}
+    <button type="button" onclick="${id ? `viewSup('${id}')` : 'go(\'prod\')'}" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveSup(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), name = f.get('name').trim();
+  if (name.length < 2) return msg('Jina ni fupi mno');
+  const ph = (f.get('phone') || '').trim();
+  if (ph && !normPhone(ph)) return msg('Namba ya simu si sahihi');
+  $('go').disabled = true;
+  const v = { name, phone: ph || null, email: (f.get('email') || '').trim() || null, address: (f.get('address') || '').trim() || null };
+  let r;
+  if (id) { r = await sb.from('suppliers').update(v).eq('id', id).select(); if (!r.error && !r.data.length) r = { error: { message: 'Huna ruhusa ya kuhariri' } }; }
+  else r = await sb.from('suppliers').insert({ ...v, business_id: biz.id }).select();
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  await loadSups(); id ? viewSup(id) : go('prod');
+}
+async function delSup(id) {
+  if (!confirm('Futa msambazaji huyu?')) return;
+  const r = await sb.from('suppliers').delete().eq('id', id).select();
+  if (r.error || !r.data.length) return msg(r.error ? r.error.message : 'Haiwezi kufutwa: ana deni au huna ruhusa');
+  await loadSups(); go('prod');
+}
+async function viewSup(id) {
+  const x = sups.find(s => s.id === id);
+  const [a, b] = await Promise.all([sb.from('purchases').select('ref_no,total,balance_due,created_at').eq('supplier_id', id).order('created_at', { ascending: false }).limit(30),
+    sb.from('supplier_payments').select('amount,method,note,created_at').eq('supplier_id', id).order('created_at', { ascending: false }).limit(30)]);
+  const ev = [...(a.data || []).map(p => ({ t: p.created_at, h: `${esc(p.ref_no)} • ununuzi ${fmt(p.total)}${p.balance_due > 0 ? ` (deni ${fmt(p.balance_due)})` : ''}` })),
+    ...(b.data || []).map(p => ({ t: p.created_at, h: `<b class="text-green-700">Umelipa ${fmt(p.amount)}</b> • ${esc(PM[p.method] || p.method)}${p.note ? ' • ' + esc(p.note) : ''}` }))].sort((m, n) => n.t.localeCompare(m.t));
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><div class="flex justify-between"><div><h2 class="font-bold text-lg">${esc(x.name)}</h2><div class="text-xs text-slate-500">${esc(x.phone || '')} ${esc(x.email || '')}</div><div class="text-xs text-slate-500">${esc(x.address || '')}</div></div>
+    <button onclick="viewSupForm('${id}')" class="text-sm text-indigo-700 underline">Hariri</button></div>
+    <div class="mt-3 text-sm">Tunadaiwa: <b class="text-xl ${x.balance > 0 ? 'text-red-600' : ''}">${money(x.balance)}</b></div>
+    <button onclick="newPurchase('${id}')" class="${btn} mt-3 text-sm">+ Ununuzi Mpya (pokea stock)</button></div>
+    ${x.balance > 0 && canPaySup() ? `<form onsubmit="paySup(event,'${id}')" class="bg-white p-4 rounded-xl shadow mt-3"><h3 class="font-semibold mb-2">Lipa deni la msambazaji</h3>
+    ${fld('Kiasi', 'amount', '', 'number', `min="1" max="${x.balance}" step="any" required`)}<label class="block mb-3"><span class="text-sm font-medium">Njia</span><select name="method" class="${inp} mt-1">${Object.entries(PM).filter(([k]) => k !== 'credit').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    ${fld('Maelezo (hiari)', 'note')}<button id="go" class="${btn}">Rekodi Malipo</button><div id="msg"></div></form>` : ''}
+    <h3 class="font-semibold mt-4 mb-2">Historia</h3>${ev.map(e => `<div class="bg-white rounded-lg p-3 mb-2 text-sm">${e.h}<div class="text-xs text-slate-400">${new Date(e.t).toLocaleString()}</div></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna historia bado</p>'}
+    <button onclick="ptab='sup';go('prod')" class="w-full py-3 text-slate-500">Rudi</button>`);
+}
+async function paySup(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), a = parseFloat(f.get('amount')), x = sups.find(s => s.id === id);
+  if (!a || a <= 0 || a > x.balance) return msg('Kiasi kiwe zaidi ya 0 na kisizidi deni');
+  $('go').disabled = true;
+  const r = await sb.rpc('record_supplier_payment', { p_supplier: id, p_amount: a, p_method: f.get('method'), p_note: f.get('note') });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  await loadSups(); viewSup(id);
+}
+function newPurchase(sid) { pur = { sid: sid || '', items: [], paid: '', method: 'cash', note: '' }; viewPurForm(); }
+function purCalc() { const t = pur.items.reduce((a, i) => a + i.qty * i.cost, 0), p = Math.max(parseFloat(pur.paid) || 0, 0); return { t, p, due: t - p }; }
+function viewPurForm() {
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-3">Ununuzi Mpya (pokea stock)</h2>
+  <label class="block mb-3 text-sm font-medium">Msambazaji<select onchange="pur.sid=this.value" class="${inp} mt-1"><option value="">— chagua —</option>${sups.map(s => `<option value="${s.id}" ${s.id === pur.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+  <div class="border rounded-lg p-3 mb-3 bg-slate-50"><div class="text-sm font-medium mb-2">Ongeza bidhaa</div>
+    <select id="psel" onchange="purPick(this.value)" class="${inp} mb-2"><option value="">— chagua bidhaa —</option>${prods.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+    <div class="grid grid-cols-2 gap-2"><input id="pq" type="number" min="1" step="1" value="1" class="${inp}"><input id="pc" type="number" min="0" step="any" placeholder="Gharama kwa kimoja" class="${inp}"></div>
+    <button type="button" onclick="addPurItem()" class="w-full mt-2 border border-indigo-600 text-indigo-700 rounded-lg py-2 text-sm font-semibold">+ Ongeza</button></div>
+  <div id="pit"></div>
+  <div class="grid grid-cols-2 gap-2 mt-3"><label class="text-sm">Umelipa sasa<input type="number" min="0" step="any" oninput="pur.paid=this.value;purTot()" class="${inp} mt-1"></label>
+  <label class="text-sm">Njia<select onchange="pur.method=this.value" class="${inp} mt-1">${Object.entries(PM).filter(([k]) => k !== 'credit').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label></div>
+  <label class="block mt-3 text-sm">Maelezo (hiari)<input oninput="pur.note=this.value" class="${inp} mt-1"></label>
+  <div id="ptot" class="mt-3 text-sm"></div><button id="go" onclick="savePur()" class="${btn} mt-3">Hifadhi na Ongeza Stock</button>
+  <button onclick="${pur.sid ? `viewSup('${pur.sid}')` : "go('prod')"}" class="w-full py-3 text-slate-500">Ghairi</button><div id="msg"></div></div>`);
+  purItems();
+}
+function purPick(id) { const p = prods.find(x => x.id === id); if (p) $('pc').value = p.buy_price; }
+function addPurItem() {
+  const id = $('psel').value, q = parseInt($('pq').value), c = parseFloat($('pc').value), p = prods.find(x => x.id === id);
+  if (!p || !(q > 0) || isNaN(c) || c < 0) return msg('Chagua bidhaa, idadi (>0) na gharama sahihi');
+  const e = pur.items.find(i => i.id === id && i.cost === c);
+  e ? e.qty += q : pur.items.push({ id, name: p.name, qty: q, cost: c });
+  $('psel').value = ''; $('pc').value = ''; $('pq').value = 1; msg(''); purItems();
+}
+function purItems() {
+  $('pit').innerHTML = pur.items.map((i, k) => `<div class="flex items-center justify-between py-1.5 border-b text-sm"><span class="flex-1 min-w-0 truncate">${esc(i.name)}<br><span class="text-xs text-slate-400">${i.qty} x ${fmt(i.cost)}</span></span><b class="mx-2">${fmt(i.qty * i.cost)}</b><button onclick="pur.items.splice(${k},1);purItems()" class="text-red-600 px-2">✕</button></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna bidhaa bado</p>';
+  purTot();
+}
+function purTot() {
+  const c = purCalc();
+  $('ptot').innerHTML = `<div class="flex justify-between text-lg font-bold"><span>JUMLA</span><span>${money(c.t)}</span></div><div class="flex justify-between ${c.due > 0 ? 'text-red-600' : ''}"><span>Deni la msambazaji</span><span>${fmt(Math.max(c.due, 0))}</span></div>`;
+}
+async function savePur() {
+  const c = purCalc();
+  if (!pur.sid) return msg('Chagua msambazaji');
+  if (!pur.items.length) return msg('Ongeza angalau bidhaa moja');
+  if (c.p > c.t) return msg('Kiasi ulicholipa kisizidi jumla');
+  $('go').disabled = true; msg('Inahifadhi...', true);
+  const r = await sb.rpc('create_purchase', { p_supplier: pur.sid, p_items: pur.items.map(i => ({ product_id: i.id, qty: i.qty, unit_cost: i.cost })), p_paid: c.p, p_method: pur.method, p_note: pur.note });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  const sid = pur.sid; await loadData(); await loadSups(); viewSup(sid);
+}
+
+let prof = null, pk = 'month', pc = { a: '', b: '' };
+const canFin = () => ['owner', 'manager'].includes(profile.role);
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function rng(k, a, b) {
+  let s = new Date(); s.setHours(0, 0, 0, 0); let e = new Date(s); e.setDate(e.getDate() + 1);
+  if (k === 'week') s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
+  if (k === 'month') s.setDate(1);
+  if (k === 'year') s.setMonth(0, 1);
+  if (k === 'custom') { s = new Date(a + 'T00:00:00'); e = new Date(b + 'T00:00:00'); e.setDate(e.getDate() + 1); }
+  return { from: s, to: e };
+}
+const getProfit = r => sb.rpc('profit_summary', { p_from: r.from.toISOString(), p_to: r.to.toISOString(), p_from_d: ymd(r.from), p_to_d: ymd(new Date(r.to - 1)) });
+async function loadProfit() { const r = await getProfit(rng('month')); prof = r.error ? null : r.data; }
+
+async function viewExp() {
+  const r = await sb.from('expenses').select('*').order('expense_date', { ascending: false }).order('created_at', { ascending: false }).limit(200);
+  const ex = r.data || [], m = ymd(new Date()).slice(0, 7), tm = ex.filter(e => e.expense_date.startsWith(m)).reduce((s, e) => s + Number(e.amount), 0);
+  shell(`<div class="flex justify-between items-center mb-3"><h2 class="font-bold">Matumizi</h2><button onclick="viewExpForm()" class="bg-indigo-600 text-white rounded-lg px-4 py-1.5 font-bold">+ Mpya</button></div>
+    <div class="bg-white rounded-xl shadow p-3 mb-3 text-sm">Mwezi huu: <b class="text-red-600">${money(tm)}</b></div>
+    ${ex.map(e => `<div class="bg-white rounded-lg p-3 mb-2 text-sm flex justify-between"><span><b>${esc(e.category)}</b>${e.description ? ' • ' + esc(e.description) : ''}<br><span class="text-xs text-slate-400">${fmtD(e.expense_date)}</span></span>
+    <span class="text-right"><b>${money(e.amount)}</b><br><button onclick="delExp('${e.id}')" class="text-xs text-red-600">futa</button></span></div>`).join('') || '<p class="text-center text-slate-400 py-8">Hakuna matumizi bado</p>'}
+    <button onclick="go('biz')" class="w-full py-3 text-slate-500">Rudi</button>`);
+}
+function viewExpForm() {
+  const cats = ['Pango', 'Umeme', 'Maji', 'Usafiri', 'Mishahara', 'Matangazo', 'Mawasiliano', 'Vifungashio', 'Mengineyo'];
+  render(`<form onsubmit="saveExp(event)" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-3">Matumizi Mapya</h2>
+    <label class="block mb-3"><span class="text-sm font-medium">Aina ya matumizi</span><input name="category" list="ecats" required class="${inp} mt-1"><datalist id="ecats">${cats.map(c => `<option value="${c}">`).join('')}</datalist></label>
+    ${fld('Kiasi (' + esc(biz.currency) + ')', 'amount', '', 'number', 'min="1" step="any" required')}${fld('Tarehe', 'date', ymd(new Date()), 'date', 'required')}${fld('Maelezo (hiari)', 'description')}
+    <button id="go" class="${btn}">Hifadhi</button><button type="button" onclick="viewExp()" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveExp(e) {
+  e.preventDefault();
+  const f = new FormData(e.target), a = parseFloat(f.get('amount')), c = f.get('category').trim();
+  if (!c) return msg('Weka aina ya matumizi');
+  if (!(a > 0)) return msg('Kiasi kiwe zaidi ya 0');
+  $('go').disabled = true;
+  const r = await sb.from('expenses').insert({ business_id: biz.id, branch_id: profile.branch_id, category: c, amount: a, expense_date: f.get('date'), description: (f.get('description') || '').trim() || null });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  viewExp();
+}
+async function delExp(id) {
+  if (!confirm('Futa matumizi haya?')) return;
+  const r = await sb.from('expenses').delete().eq('id', id).select();
+  if (r.error || !r.data.length) return alert(r.error ? r.error.message : 'Huna ruhusa ya kufuta');
+  viewExp();
+}
+async function viewProfit() {
+  const chips = [['today', 'Leo'], ['week', 'Wiki hii'], ['month', 'Mwezi huu'], ['year', 'Mwaka huu'], ['custom', 'Maalum']];
+  const head = `<h2 class="font-bold mb-3">Faida na Hasara</h2><div class="flex flex-wrap gap-1.5 mb-3">${chips.map(([k, l]) => `<button onclick="pk='${k}';viewProfit()" class="px-3 py-1.5 rounded-full text-xs font-semibold ${pk === k ? 'bg-indigo-600 text-white' : 'bg-white border'}">${l}</button>`).join('')}</div>
+    ${pk === 'custom' ? `<div class="grid grid-cols-2 gap-2 mb-3"><input type="date" value="${pc.a}" oninput="pc.a=this.value" class="${inp}"><input type="date" value="${pc.b}" oninput="pc.b=this.value" class="${inp}"></div><button onclick="viewProfit()" class="${btn} mb-3 text-sm">Onyesha</button>` : ''}`;
+  if (pk === 'custom' && (!pc.a || !pc.b || pc.a > pc.b)) return shell(head + `<p class="text-sm text-slate-400">Chagua tarehe ya kuanza na ya mwisho.</p><button onclick="go('biz')" class="w-full py-3 text-slate-500">Rudi</button>`);
+  const r = rng(pk === 'today' ? 'day' : pk, pc.a, pc.b);
+  const [p, ex, bb] = await Promise.all([getProfit(r), sb.from('expenses').select('category,amount').gte('expense_date', ymd(r.from)).lte('expense_date', ymd(new Date(r.to - 1))),
+    sb.rpc('profit_by_branch', { p_from: r.from.toISOString(), p_to: r.to.toISOString(), p_from_d: ymd(r.from), p_to_d: ymd(new Date(r.to - 1)) })]);
+  if (p.error) return shell(head + `<p class="text-sm text-red-600">${esc(p.error.message)}</p><p class="text-xs text-slate-500">Je, umeendesha phase8_expenses_profit.sql?</p><button onclick="go('biz')" class="w-full py-3 text-slate-500">Rudi</button>`);
+  const d = p.data, by = {}; (ex.data || []).forEach(x => by[x.category] = (by[x.category] || 0) + Number(x.amount));
+  const row = (l, v, cls = '') => `<div class="flex justify-between py-1.5 border-b text-sm ${cls}"><span>${l}</span><b>${money(v)}</b></div>`;
+  const brs = bb.error ? [] : bb.data;
+  const brHtml = brs.length ? `<h3 class="font-bold mb-2">Kwa kila tawi</h3>` + brs.map(b => `<div class="bg-white rounded-xl shadow p-4 mb-3"><div class="flex justify-between mb-1"><b>${esc(b.name)}</b><span class="text-xs text-slate-400">Mauzo: ${b.sales_count}</span></div>
+    ${row('Mauzo ya bidhaa', b.revenue)}${row('− Gharama ya bidhaa', b.cogs)}${row('Faida ghafi', b.gross, 'font-semibold')}${row('+ Delivery', b.delivery)}${row('− Matumizi', b.expenses)}
+    <div class="flex justify-between pt-2 font-bold ${b.net < 0 ? 'text-red-600' : 'text-green-700'}"><span>${b.net < 0 ? 'Hasara' : 'Faida halisi'}</span><span>${money(b.net)}</span></div></div>`).join('')
+    : (bb.error ? `<p class="text-xs text-red-600 mb-2">Faida kwa tawi: ${esc(bb.error.message)} (endesha phase9_branch_profit.sql)</p>` : '');
+  shell(head + brHtml + `<h3 class="font-bold mt-4 mb-2">JUMLA KUU — matawi yote</h3><div class="bg-white rounded-xl shadow p-4 border-2 border-indigo-200"><div class="text-xs text-slate-400 mb-2">Mauzo: ${d.sales_count}</div>
+    ${row('Mauzo ya bidhaa (baada ya punguzo na marejesho)', d.revenue)}${row('− Gharama ya bidhaa zilizouzwa', d.cogs)}${row('Faida ghafi', d.gross, 'font-semibold')}${row('+ Delivery', d.delivery)}${row('− Matumizi', d.expenses)}
+    <div class="flex justify-between pt-3 text-lg font-bold ${d.net < 0 ? 'text-red-600' : 'text-green-700'}"><span>${d.net < 0 ? 'Hasara' : 'Faida halisi'}</span><span>${money(d.net)}</span></div></div>
+    ${Object.keys(by).length ? `<h3 class="font-semibold mt-4 mb-2 text-sm">Matumizi kwa aina</h3>${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="bg-white rounded-lg p-2.5 mb-1.5 text-sm flex justify-between"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join('')}` : ''}
+    <p class="text-xs text-slate-400 mt-4">Mauzo ya mkopo yanahesabiwa siku yalipofanyika, hayasubiri malipo. Gharama ya bidhaa inatumia bei ya kununua wakati wa mauzo. Delivery inahesabiwa kama mapato kamili; weka gharama ya kuipeleka kwenye Matumizi.</p>
+    <button onclick="go('biz')" class="w-full py-3 text-slate-500">Rudi</button>`);
+}
+
+const B2 = 'mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5';
+const ROLES = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', stock_manager: 'Stock Manager' };
+const AT = { sales: 'Mauzo', invoices: 'Invoice', invoice_payments: 'Malipo ya invoice', products: 'Bidhaa', customers: 'Mteja', customer_payments: 'Malipo ya mteja', suppliers: 'Msambazaji', purchases: 'Ununuzi', supplier_payments: 'Malipo kwa msambazaji', expenses: 'Matumizi', branches: 'Tawi', profiles: 'Mfanyakazi', stock_transfers: 'Uhamisho wa stock', sale_returns: 'Marejesho ya mauzo', invites: 'Mwaliko', businesses: 'Taarifa za biashara' };
+const AO = { insert: 'imeongezwa', update: 'imebadilishwa', delete: 'imefutwa' };
+let brl = [], team = [];
+async function loadBranches() { const r = await sb.from('branches').select('*').order('created_at'); brl = r.data || []; }
+const brName = id => (brl.find(b => b.id === id) || {}).name || '—';
+const back = '<button onclick="go(\'biz\')" class="w-full py-3 text-slate-500">Rudi</button>';
+
+async function viewBranches() {
+  await loadBranches();
+  shell(`<div class="flex justify-between items-center mb-3"><h2 class="font-bold">Matawi</h2><button onclick="viewBranchForm()" class="bg-indigo-600 text-white rounded-lg px-4 py-1.5 font-bold">+ Tawi</button></div>
+    ${brl.map(b => `<div class="bg-white rounded-xl shadow p-3 mb-2"><div class="flex justify-between gap-2"><div><b>${esc(b.name)}</b>${b.is_main ? ' <span class="text-xs text-slate-400">(kuu)</span>' : ''}<div class="text-xs text-slate-500">${esc(b.address || '')}</div></div>
+    ${b.id === profile.branch_id ? '<span class="text-xs font-bold text-green-700 self-center text-right">Unafanya kazi hapa</span>' : `<button onclick="switchBranch('${b.id}')" class="text-xs border rounded px-2 py-1 self-center">Fanya kazi hapa</button>`}</div>
+    <div class="mt-2 flex gap-4 text-xs"><button onclick="viewBranchForm('${b.id}')" class="text-indigo-700 underline">Hariri</button>${b.is_main ? '' : `<button onclick="delBranch('${b.id}')" class="text-red-600 underline">Futa</button>`}</div></div>`).join('')}
+    <p class="text-xs text-slate-400 mb-2">Mauzo, ununuzi na matumizi vinarekodiwa kwa tawi unalofanyia kazi. Faida ya kila tawi iko kwenye Faida na Hasara.</p>${back}`);
+}
+function viewBranchForm(id) {
+  const b = id ? brl.find(x => x.id === id) : {};
+  render(`<form onsubmit="saveBranch(event,'${id || ''}')" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-3">${id ? 'Hariri Tawi' : 'Tawi Jipya'}</h2>
+    ${fld('Jina la tawi', 'name', b.name, 'text', 'required minlength="2"')}${fld('Anwani', 'address', b.address)}
+    <button id="go" class="${btn}">Hifadhi</button><button type="button" onclick="viewBranches()" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveBranch(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), v = { name: f.get('name').trim(), address: (f.get('address') || '').trim() || null };
+  if (v.name.length < 2) return msg('Jina ni fupi mno');
+  $('go').disabled = true;
+  let r;
+  if (id) { r = await sb.from('branches').update(v).eq('id', id).select(); if (!r.error && !r.data.length) r = { error: { message: 'Huna ruhusa' } }; }
+  else r = await sb.from('branches').insert({ ...v, business_id: biz.id }).select();
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  viewBranches();
+}
+async function delBranch(id) {
+  if (!confirm('Futa tawi hili? (Haliwezi kufutwa kama lina mauzo au stock)')) return;
+  const r = await sb.from('branches').delete().eq('id', id).select();
+  if (r.error || !r.data.length) return alert(r.error ? 'Haliwezi kufutwa: ' + r.error.message : 'Huna ruhusa');
+  viewBranches();
+}
+async function switchBranch(id) {
+  const r = await sb.rpc('switch_branch', { p_branch: id });
+  if (r.error) return alert(r.error.message);
+  profile.branch_id = id; viewBranches();
+}
+
+async function viewTeam() {
+  const [t, i] = await Promise.all([sb.from('profiles').select('*').order('created_at'), sb.from('invites').select('*').is('claimed_at', null).order('created_at')]);
+  await loadBranches(); team = t.data || [];
+  shell(`<div class="flex justify-between items-center mb-3"><h2 class="font-bold">Wafanyakazi</h2><button onclick="viewInvite()" class="bg-indigo-600 text-white rounded-lg px-4 py-1.5 font-bold">+ Mwalike</button></div>
+    ${team.map(m => `<div class="bg-white rounded-xl shadow p-3 mb-2 flex justify-between gap-2"><span><b>${esc(m.full_name || m.email || '(bila jina)')}</b>${m.id === profile.id ? ' (wewe)' : ''}<br><span class="text-xs text-slate-500">${ROLES[m.role]} • ${esc(brName(m.branch_id))}${m.active ? '' : ' • amezimwa'}</span></span>
+    ${m.id === profile.id ? '' : `<button onclick="viewMember('${m.id}')" class="text-xs border rounded px-2 py-1 self-center">Hariri</button>`}</div>`).join('')}
+    ${(i.data || []).length ? `<h3 class="font-semibold mt-4 mb-2 text-sm">Wamealikwa (bado hawajajisajili)</h3>${i.data.map(v => `<div class="bg-white rounded-lg p-3 mb-2 text-sm flex justify-between"><span>${esc(v.email)}<br><span class="text-xs text-slate-500">${ROLES[v.role]} • ${esc(brName(v.branch_id))}</span></span><button onclick="delInvite('${v.id}')" class="text-xs text-red-600">futa</button></div>`).join('')}` : ''}
+    ${back}`);
+}
+const brOpts = sel => '<option value="">— bila tawi —</option>' + brl.map(b => `<option value="${b.id}" ${b.id === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+const roleOpts = sel => ['manager', 'cashier', 'stock_manager'].map(r => `<option value="${r}" ${r === sel ? 'selected' : ''}>${ROLES[r]}</option>`).join('');
+function viewInvite() {
+  render(`<form onsubmit="saveInvite(event)" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-1">Mwalike Mfanyakazi</h2>
+    <p class="text-xs text-slate-500 mb-3">Mwambie ajisajili kwenye DeeBiz kwa barua pepe hii hii. Akishaingia atajiunga na biashara yako moja kwa moja.</p>
+    ${fld('Barua pepe yake', 'email', '', 'email', 'required')}
+    <label class="block mb-3"><span class="text-sm font-medium">Role</span><select name="role" class="${inp} mt-1">${roleOpts('cashier')}</select></label>
+    <label class="block mb-3"><span class="text-sm font-medium">Tawi</span><select name="branch" class="${inp} mt-1">${brOpts(profile.branch_id)}</select></label>
+    <button id="go" class="${btn}">Tuma Mwaliko</button><button type="button" onclick="viewTeam()" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveInvite(e) {
+  e.preventDefault();
+  const f = new FormData(e.target); $('go').disabled = true;
+  const r = await sb.from('invites').insert({ business_id: biz.id, email: f.get('email').trim().toLowerCase(), role: f.get('role'), branch_id: f.get('branch') || null });
+  if (r.error) { msg(r.error.code === '23505' ? 'Barua pepe hii tayari ina mwaliko' : r.error.message); $('go').disabled = false; return; }
+  viewTeam();
+}
+async function delInvite(id) { const r = await sb.from('invites').delete().eq('id', id); if (r.error) return alert(r.error.message); viewTeam(); }
+function viewMember(id) {
+  const m = team.find(x => x.id === id);
+  render(`<form onsubmit="saveMember(event,'${id}')" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-3">${esc(m.full_name || m.email || 'Mfanyakazi')}</h2>
+    <label class="block mb-3"><span class="text-sm font-medium">Role</span><select name="role" class="${inp} mt-1">${roleOpts(m.role)}</select></label>
+    <label class="block mb-3"><span class="text-sm font-medium">Tawi</span><select name="branch" class="${inp} mt-1">${brOpts(m.branch_id)}</select></label>
+    <label class="flex items-center gap-2 mb-3 text-sm"><input type="checkbox" name="active" ${m.active ? 'checked' : ''}> Akaunti iko hai (inaweza kuingia)</label>
+    <button id="go" class="${btn}">Hifadhi</button><button type="button" onclick="viewTeam()" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveMember(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target); $('go').disabled = true;
+  const r = await sb.rpc('update_member', { p_user: id, p_role: f.get('role'), p_branch: f.get('branch') || null, p_active: f.get('active') === 'on' });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  viewTeam();
+}
+async function viewAudit() {
+  const [a, t] = await Promise.all([sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(100), sb.from('profiles').select('id,full_name,email')]);
+  const nm = id => { const p = (t.data || []).find(x => x.id === id); return p ? (p.full_name || p.email || 'Mfanyakazi') : 'Mfumo'; };
+  const lab = x => { const [tb, op] = x.action.split('.'); return AT[tb] ? `${AT[tb]} ${AO[op] || op}` : x.action.replace(/_/g, ' '); };
+  const det = d => Object.values(d || {}).map(v => String(v)).join(' • ');
+  shell(`<h2 class="font-bold mb-3">Audit Log (shughuli 100 za mwisho)</h2>
+    ${(a.data || []).map(x => `<div class="bg-white rounded-lg p-3 mb-2 text-sm"><div class="flex justify-between gap-2"><b>${esc(lab(x))}</b><span class="text-xs text-slate-400 whitespace-nowrap">${new Date(x.created_at).toLocaleString()}</span></div>
+    <div class="text-xs text-slate-500">${esc(nm(x.user_id))}${det(x.details) ? ' • ' + esc(det(x.details)) : ''}</div></div>`).join('') || '<p class="text-center text-slate-400 py-8">Hakuna shughuli bado</p>'}${back}`);
+}
+
+function viewTransfer(id) {
+  const p = prods.find(x => x.id === id), others = brl.filter(b => b.id !== profile.branch_id);
+  render(`<form onsubmit="saveTransfer(event,'${id}')" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold">Hamisha stock: ${esc(p.name)}</h2>
+    <p class="text-sm text-slate-500 mb-3">Kutoka: <b>${esc(brName(profile.branch_id))}</b> • iliyopo: <b>${qty(p)}</b></p>
+    <label class="block mb-3"><span class="text-sm font-medium">Kwenda tawi</span><select name="to" required class="${inp} mt-1"><option value="">— chagua —</option>${others.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select></label>
+    ${fld('Idadi', 'n', '', 'number', `min="1" max="${qty(p)}" step="1" required`)}${fld('Maelezo (hiari)', 'note')}
+    <button id="go" class="${btn}">Hamisha</button><button type="button" onclick="go('prod')" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+}
+async function saveTransfer(e, id) {
+  e.preventDefault();
+  const f = new FormData(e.target), n = parseInt(f.get('n')), p = prods.find(x => x.id === id);
+  if (!f.get('to')) return msg('Chagua tawi la kupeleka');
+  if (!(n > 0) || n > qty(p)) return msg('Idadi iwe zaidi ya 0 na isizidi stock iliyopo (' + qty(p) + ')');
+  $('go').disabled = true;
+  const r = await sb.rpc('transfer_stock', { p_product: id, p_to: f.get('to'), p_qty: n, p_note: f.get('note') });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  go('prod');
+}
+async function viewStockAll() {
+  const [l, t] = await Promise.all([sb.from('stock_levels').select('product_id,branch_id,qty'), sb.from('stock_transfers').select('*').order('created_at', { ascending: false }).limit(30)]);
+  const q = {}; (l.data || []).forEach(x => q[x.product_id + '|' + x.branch_id] = x.qty);
+  const tot = pid => brl.reduce((s, b) => s + (q[pid + '|' + b.id] || 0), 0);
+  shell(`<h2 class="font-bold mb-3">Stock kwa kila tawi</h2>
+    <div class="overflow-x-auto bg-white rounded-xl shadow mb-4"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500 border-b"><th class="p-2">Bidhaa</th>${brl.map(b => `<th class="p-2 text-right">${esc(b.name)}</th>`).join('')}<th class="p-2 text-right">Jumla</th></tr></thead>
+    <tbody>${prods.map(p => `<tr class="border-b"><td class="p-2">${esc(p.name)}</td>${brl.map(b => `<td class="p-2 text-right">${q[p.id + '|' + b.id] || 0}</td>`).join('')}<td class="p-2 text-right font-bold">${tot(p.id)}</td></tr>`).join('')}</tbody></table></div>
+    <h3 class="font-semibold mb-2 text-sm">Uhamisho wa hivi karibuni</h3>
+    ${(t.data || []).map(x => `<div class="bg-white rounded-lg p-3 mb-2 text-sm"><b>${esc(x.name)}</b> × ${x.qty}<br><span class="text-xs text-slate-500">${esc(brName(x.from_branch))} → ${esc(brName(x.to_branch))} • ${new Date(x.created_at).toLocaleString()}${x.note ? ' • ' + esc(x.note) : ''}</span></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna uhamisho bado</p>'}
+    <button onclick="go('prod')" class="w-full py-3 text-slate-500">Rudi</button>`);
+}
+
+let rk = 'sales', rp = 'month', rcu = { a: '', b: '' }, rep = null;
+const RT = [['sales', 'Mauzo'], ['products', 'Bidhaa'], ['pl', 'Faida'], ['stock', 'Stock'], ['exp', 'Matumizi'], ['debt', 'Madeni']];
+const RP = [['today', 'Leo'], ['week', 'Wiki'], ['month', 'Mwezi'], ['year', 'Mwaka'], ['custom', 'Maalum']];
+async function all(mk) {
+  let out = [], i = 0;
+  for (;;) { const r = await mk().range(i, i + 999); if (r.error) throw r.error; out = out.concat(r.data); if (r.data.length < 1000) break; i += 1000; }
+  return out;
+}
+const sumC = (rows, i) => rows.reduce((s, r) => s + Number(r[i] || 0), 0);
+async function buildRep() {
+  const r = rng(rp === 'today' ? 'day' : rp, rcu.a, rcu.b), fD = ymd(r.from), tD = ymd(new Date(r.to - 1)), sub = fD + ' → ' + tD, F = r.from.toISOString(), T = r.to.toISOString();
+  if (rk === 'sales') {
+    const d = await all(() => sb.from('sales').select('created_at,total').gte('created_at', F).lt('created_at', T).order('created_at'));
+    const mo = rp === 'year' || (rp === 'custom' && (r.to - r.from) / 864e5 > 62), g = {};
+    d.forEach(x => { const k = ymd(new Date(x.created_at)).slice(0, mo ? 7 : 10); g[k] = g[k] || [0, 0]; g[k][0]++; g[k][1] += Number(x.total); });
+    const rd = await all(() => sb.from('sale_returns').select('created_at,amount').gte('created_at', F).lt('created_at', T)), rg = {};
+    rd.forEach(x => { const k = ymd(new Date(x.created_at)).slice(0, mo ? 7 : 10); rg[k] = (rg[k] || 0) + Number(x.amount); });
+    const rows = [...new Set([...Object.keys(g), ...Object.keys(rg)])].sort().map(k => [k, (g[k] || [0, 0])[0], (g[k] || [0, 0])[1], rg[k] || 0, ((g[k] || [0, 0])[1]) - (rg[k] || 0)]);
+    return { title: 'Ripoti ya Mauzo', sub, headers: ['Kipindi', 'Idadi ya mauzo', 'Jumla', 'Marejesho', 'Halisi'], rows, total: ['JUMLA', sumC(rows, 1), sumC(rows, 2), sumC(rows, 3), sumC(rows, 4)], chart: rows.map(x => [x[0], x[4]]), note: 'Halisi = jumla ya mauzo ukitoa marejesho yaliyofanyika kwenye kipindi hicho.' };
+  }
+  if (rk === 'products') {
+    const x = await sb.rpc('product_performance', { p_from: F, p_to: T }); if (x.error) throw x.error;
+    const rows = x.data.map(p => [p.name, p.qty, p.revenue, p.profit]);
+    return { title: 'Utendaji wa Bidhaa', sub, headers: ['Bidhaa', 'Idadi iliyouzwa', 'Mauzo', 'Faida'], rows, total: ['JUMLA', sumC(rows, 1), sumC(rows, 2), sumC(rows, 3)], chart: rows.slice(0, 10).map(p => [p[0], p[1]]), note: 'Chati: bidhaa 10 zinazouzwa zaidi (kwa idadi). Mauzo ni kabla ya punguzo la jumla la risiti.' };
+  }
+  if (rk === 'pl') {
+    const x = await getProfit(r); if (x.error) throw x.error; const d = x.data;
+    return { title: 'Faida na Hasara', sub, headers: ['Kipengee', 'Kiasi'], rows: [['Mauzo ya bidhaa (baada ya punguzo na marejesho)', d.revenue], ['Gharama ya bidhaa zilizouzwa', d.cogs], ['Faida ghafi', d.gross], ['Delivery', d.delivery], ['Matumizi', d.expenses], [d.net < 0 ? 'Hasara' : 'Faida halisi', d.net]] };
+  }
+  if (rk === 'stock') {
+    const l = await all(() => sb.from('stock_levels').select('product_id,qty')), q = {}; l.forEach(x => q[x.product_id] = (q[x.product_id] || 0) + x.qty);
+    const rows = prods.map(p => [p.name, q[p.id] || 0, Number(p.buy_price), (q[p.id] || 0) * Number(p.buy_price)]).filter(x => x[1] > 0).sort((a, b) => b[3] - a[3]);
+    return { title: 'Thamani ya Stock', sub: 'Matawi yote, sasa hivi', headers: ['Bidhaa', 'Idadi', 'Bei ya kununua', 'Thamani'], rows, total: ['JUMLA', sumC(rows, 1), '', sumC(rows, 3)], chart: rows.slice(0, 10).map(p => [p[0], p[3]]), note: 'Chati: bidhaa 10 zenye thamani kubwa zaidi.' };
+  }
+  if (rk === 'exp') {
+    const d = await all(() => sb.from('expenses').select('category,amount').gte('expense_date', fD).lte('expense_date', tD)), g = {};
+    d.forEach(x => g[x.category] = (g[x.category] || 0) + Number(x.amount));
+    const rows = Object.entries(g).sort((a, b) => b[1] - a[1]);
+    return { title: 'Ripoti ya Matumizi', sub, headers: ['Aina', 'Kiasi'], rows, total: ['JUMLA', sumC(rows, 1)], chart: rows.slice(0, 10) };
+  }
+  const rows = custs.filter(c => c.balance > 0).sort((a, b) => b.balance - a.balance).map(c => [c.name, c.phone || '', Number(c.balance)]);
+  return { title: 'Madeni ya Wateja', sub: 'Sasa hivi', headers: ['Mteja', 'Simu', 'Deni'], rows, total: ['JUMLA', '', sumC(rows, 2)], chart: rows.slice(0, 10).map(c => [c[0], c[2]]) };
+}
+const cell = v => typeof v === 'number' ? fmt(v) : esc(v ?? '');
+function chartHtml(c) {
+  if (!c || !c.length) return '';
+  const mx = Math.max(...c.map(x => x[1]), 1);
+  return `<div class="bg-white rounded-xl shadow p-3 mb-3">${c.map(x => `<div class="mb-1.5"><div class="flex justify-between text-xs"><span class="truncate pr-2">${esc(x[0])}</span><b>${fmt(x[1])}</b></div><div class="h-2.5 bg-slate-100 rounded"><div class="h-2.5 bg-indigo-500 rounded" style="width:${Math.max(x[1] / mx * 100, 1)}%"></div></div></div>`).join('')}</div>`;
+}
+async function viewReports() {
+  try { await loadData(); await loadCusts(); } catch (e) {}
+  const nodate = rk === 'stock' || rk === 'debt';
+  shell(`<h2 class="font-bold mb-3">Ripoti</h2>
+    <div class="flex flex-wrap gap-1.5 mb-2">${RT.map(([k, l]) => `<button onclick="rk='${k}';viewReports()" class="px-3 py-1.5 rounded-full text-xs font-semibold ${rk === k ? 'bg-indigo-600 text-white' : 'bg-white border'}">${l}</button>`).join('')}</div>
+    ${nodate ? '' : `<div class="flex flex-wrap gap-1.5 mb-3">${RP.map(([k, l]) => `<button onclick="rp='${k}';viewReports()" class="px-3 py-1 rounded-full text-xs ${rp === k ? 'bg-slate-700 text-white' : 'bg-white border'}">${l}</button>`).join('')}</div>
+    ${rp === 'custom' ? `<div class="grid grid-cols-2 gap-2 mb-2"><input type="date" value="${rcu.a}" oninput="rcu.a=this.value" class="${inp}"><input type="date" value="${rcu.b}" oninput="rcu.b=this.value" class="${inp}"></div><button onclick="viewReports()" class="${btn} mb-3 text-sm">Onyesha</button>` : ''}`}
+    <div id="rbody" class="text-sm text-slate-400">Inapakia...</div><button onclick="go('biz')" class="w-full py-3 text-slate-500">Rudi</button>`);
+  if (!nodate && rp === 'custom' && (!rcu.a || !rcu.b || rcu.a > rcu.b)) { $('rbody').textContent = 'Chagua tarehe ya kuanza na ya mwisho.'; return; }
+  try {
+    rep = await buildRep();
+    $('rbody').innerHTML = `<div class="text-xs text-slate-500 mb-2">${esc(rep.title)} • ${esc(rep.sub)}</div>${chartHtml(rep.chart)}
+      <div class="overflow-x-auto bg-white rounded-xl shadow mb-3"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-slate-500 border-b">${rep.headers.map((h, i) => `<th class="p-2 ${i ? 'text-right' : ''}">${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rep.rows.map(r => `<tr class="border-b">${r.map((v, i) => `<td class="p-2 ${i ? 'text-right' : ''}">${cell(v)}</td>`).join('')}</tr>`).join('') || `<tr><td class="p-4 text-center text-slate-400" colspan="${rep.headers.length}">Hakuna data kwa kipindi hiki</td></tr>`}
+      ${rep.total ? `<tr class="font-bold bg-slate-50">${rep.total.map((v, i) => `<td class="p-2 ${i ? 'text-right' : ''}">${cell(v)}</td>`).join('')}</tr>` : ''}</tbody></table></div>
+      ${rep.note ? `<p class="text-xs text-slate-400 mb-3">${esc(rep.note)}</p>` : ''}
+      <div class="grid grid-cols-2 gap-2 mb-2"><button onclick="pdfReport()" class="${btn}">Pakua PDF</button><button onclick="xlsxRep()" class="${btn}">Pakua Excel</button></div>`;
+  } catch (e) { $('rbody').innerHTML = `<p class="text-red-600">${esc(e.message || 'Hitilafu')}</p>${rk === 'products' ? '<p class="text-xs text-slate-500">Je, umeendesha phase12_reports.sql?</p>' : ''}`; }
+}
+function repName(ext) {
+  const safe = (biz.name || 'DeeBiz').trim().replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '') || 'DeeBiz';
+  return `${safe}_${rep.title.replace(/\s+/g, '-')}_${ymd(new Date())}.${ext}`;
+}
+function xlsxRep() {
+  if (!window.XLSX) return alert('Maktaba ya Excel haijapakia. Hakikisha una mtandao kisha fungua upya.');
+  const ws = XLSX.utils.aoa_to_sheet([[biz.name], [rep.title + ' • ' + rep.sub], [], rep.headers, ...rep.rows, ...(rep.total ? [rep.total] : [])]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Ripoti'); XLSX.writeFile(wb, repName('xlsx'));
+}
+function pdfReport() {
+  try {
+    const { jsPDF } = window.jspdf, d = new jsPDF({ unit: 'mm', format: 'a4' });
+    const num = rep.headers.map((_, i) => rep.rows.length ? typeof rep.rows[0][i] === 'number' : i > 0);
+    const rows = [rep.headers, ...rep.rows, ...(rep.total ? [rep.total] : [])].map(r => r.map(v => typeof v === 'number' ? fmt(v) : String(v ?? '')));
+    const W = rows[0].map((_, i) => Math.min(Math.max(...rows.map(r => r[i].length)), 28)), chars = W.reduce((a, b) => a + b, 0) + 2 * (W.length - 1);
+    const fs = Math.min(10, 190 / (chars * 0.2117)), lh = fs * 0.45;
+    const pad = (s, w, right) => { s = s.length > w ? s.slice(0, w - 1) + '.' : s; return right ? s.padStart(w) : s.padEnd(w); };
+    let y = 15; d.setFont('courier', 'bold'); d.setFontSize(14); d.text(biz.name, 10, y); y += 7; d.setFontSize(11); d.text(rep.title, 10, y); y += 5;
+    d.setFont('courier', 'normal'); d.setFontSize(9); d.text(rep.sub || '', 10, y); y += 8; d.setFontSize(fs);
+    rows.forEach((r, ri) => {
+      if (y > 285) { d.addPage(); y = 15; d.setFontSize(fs); }
+      d.setFont('courier', ri === 0 || (rep.total && ri === rows.length - 1) ? 'bold' : 'normal');
+      d.text(r.map((c, i) => pad(c, W[i], num[i])).join('  '), 10, y); y += lh;
+      if (ri === 0) { d.text('-'.repeat(chars), 10, y); y += lh; }
+    });
+    d.save(repName('pdf'));
+  } catch (e) { alert('PDF imeshindwa: ' + e.message); }
+}
+
+async function viewRefund() {
+  const id = rc.s.id;
+  const [it, pr] = await Promise.all([sb.from('sale_items').select('id,name,qty,unit_price').eq('sale_id', id), sb.from('sale_return_items').select('sale_item_id,qty')]);
+  const done = {}; (pr.data || []).forEach(x => done[x.sale_item_id] = (done[x.sale_item_id] || 0) + x.qty);
+  const rows = (it.data || []).map(i => ({ ...i, left: i.qty - (done[i.id] || 0) })), s = rc.s;
+  window._rf = { rows, ratio: Number(s.subtotal) > 0 ? Number(s.discount) / Number(s.subtotal) : 0 };
+  render(`<form onsubmit="doRefund(event)" class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold">Rudisha / Batilisha</h2><p class="text-xs text-slate-500 mb-3">${esc(s.receipt_no)} • weka idadi ya bidhaa zinazorudishwa (zote ukitaka kubatilisha mauzo yote)</p>
+    ${rows.map((i, k) => `<div class="flex items-center justify-between py-2 border-b text-sm"><span class="flex-1 min-w-0 truncate">${esc(i.name)}<br><span class="text-xs text-slate-400">${fmt(i.unit_price)} • imebaki ${i.left}</span></span>
+    <input name="q${k}" type="number" min="0" max="${i.left}" step="1" value="0" ${i.left < 1 ? 'disabled' : ''} oninput="rfCalc()" class="w-20 border rounded px-2 py-1.5 text-right"></div>`).join('')}
+    <div id="rft" class="mt-3 text-sm"></div>
+    <label class="block mt-3"><span class="text-sm font-medium">Njia ya kurudisha pesa</span><select name="method" class="${inp} mt-1">${Object.entries(PM).filter(([k]) => k !== 'credit').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    ${fld('Sababu (hiari)', 'reason')}
+    ${s.payment_method === 'credit' ? '<p class="text-xs text-slate-500 mb-3">Mauzo haya yalikuwa ya mkopo: marejesho yatapunguza deni la mteja kwanza, kilichobaki ndicho kinarudishwa kama pesa.</p>' : ''}
+    <button id="go" class="${btn}">Thibitisha Marejesho</button><button type="button" onclick="viewReceipt('${id}')" class="w-full py-2 text-slate-500">Ghairi</button><div id="msg"></div></form>`);
+  rfCalc();
+}
+function rfQ(f) { return window._rf.rows.map((i, k) => ({ i, n: parseInt(f.get('q' + k)) || 0 })).filter(x => x.n > 0); }
+function rfCalc() {
+  const f = new FormData(document.querySelector('form')), sel = rfQ(f);
+  $('rft').innerHTML = `Thamani ya marejesho: <b>${money(Math.round(sel.reduce((a, x) => a + x.n * x.i.unit_price, 0) * (1 - window._rf.ratio) * 100) / 100)}</b><div class="text-xs text-slate-400">Punguzo la risiti linagawanywa sawia. Delivery haijarudishwa.</div>`;
+}
+async function doRefund(e) {
+  e.preventDefault();
+  const f = new FormData(e.target), sel = rfQ(f);
+  if (!sel.length) return msg('Weka idadi ya angalau bidhaa moja');
+  if (sel.some(x => x.n > x.i.left)) return msg('Idadi inazidi iliyobaki');
+  if (!confirm('Thibitisha marejesho? Stock itarudi na mauzo yatarekebishwa.')) return;
+  $('go').disabled = true; msg('Inahifadhi...', true);
+  const r = await sb.rpc('refund_sale', { p_sale: rc.s.id, p_items: sel.map(x => ({ sale_item_id: x.i.id, qty: x.n })), p_method: f.get('method'), p_reason: f.get('reason') });
+  if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
+  await loadCusts(); viewReceipt(rc.s.id);
+}
+
+let brandRGB = [79, 70, 229];
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Habari za asubuhi' : h < 16 ? 'Habari za mchana' : 'Habari za jioni'; };
+function setBrand(c) {
+  let [r, g, b] = c.map(Number);
+  for (let i = 0; i < 6 && (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5; i++) { r *= .85; g *= .85; b *= .85; }
+  const rgb = [r, g, b].map(Math.round), hx = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''), mix = (a, t, k) => a.map(v => v + (t - v) * k);
+  brandRGB = rgb; const st = document.documentElement.style;
+  st.setProperty('--b', hx(rgb)); st.setProperty('--bd', hx(mix(rgb, 0, .25))); st.setProperty('--bl', hx(mix(rgb, 255, .9))); st.setProperty('--bt', hx(mix(rgb, 0, .15)));
+  let m = document.querySelector('meta[name=theme-color]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); } m.content = hx(rgb);
+  try { localStorage.setItem('deebiz_brand_last', JSON.stringify(rgb)); } catch (e) {}
+}
+function hueOf(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0;
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360;
+}
+async function brandFrom(u) {
+  const bl = await (await fetch(u)).blob(), src = URL.createObjectURL(bl);
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const S = 48, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0, S, S);
+  const d = x.getImageData(0, 0, S, S).data, bk = {};
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255, s = mx ? (mx - mn) / mx : 0;
+    if (v < .25 || s < .35) continue;                    // ruka nyeusi, kijivu na nyeupe
+    const k = Math.floor(hueOf(r, g, b) / 20), e = bk[k] || (bk[k] = { w: 0, r: 0, g: 0, b: 0 }), w = s * v;
+    e.w += w; e.r += r * w; e.g += g * w; e.b += b * w;
+  }
+  const best = Object.values(bk).sort((a, z) => z.w - a.w)[0];
+  return best && best.w > 12 ? [best.r / best.w, best.g / best.w, best.b / best.w].map(Math.round) : null;
+}
+async function applyBrand() {
+  if (!biz || !biz.logo_url) return setBrand([79, 70, 229]);
+  const k = 'deebiz_brand_' + biz.logo_url; let c = null;
+  try { c = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  if (!c) {
+    try { c = (await brandFrom(biz.logo_url)) || [17, 24, 39]; try { localStorage.setItem(k, JSON.stringify(c)); } catch (e) {} }
+    catch (e) { return; }
+  }
+  setBrand(c);
+}
+
+async function logout() { await sb.auth.signOut(); user = biz = profile = null; viewAuth('login'); }
+
+async function route() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return viewAuth('login');
+  user = session.user;
+  const p = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (p.error) { viewAuth('login'); return msg(p.error.message); }
+  profile = p.data;
+  if (profile && profile.active === false) { await sb.auth.signOut(); viewAuth('login'); return msg('Akaunti yako imezimwa. Wasiliana na owner.'); }
+  if (!profile || !profile.business_id) {
+    const c = await sb.rpc('claim_invite');
+    if (c.data) { const p2 = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle(); profile = p2.data; }
+  }
+  if (!profile || !profile.business_id) { biz = null; return viewForm('setup'); }
+  const b = await sb.from('businesses').select('*').eq('id', profile.business_id).single();
+  if (b.error) return msg(b.error.message);
+  biz = b.data; applyBrand(); viewHome();
+}
+
+function boot() {
+  const c = cfgGet();
+  if (!c) return viewConfig();
+  try { sb = supabase.createClient(c.url, c.key); } catch (e) { return viewConfig(); }
+  route().catch(err => { viewConfig(); msg(err.message || 'Imeshindwa kuunganisha'); });
+}
+try { const c = JSON.parse(localStorage.getItem('deebiz_brand_last') || 'null'); if (c) setBrand(c); } catch (e) {}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._ip = e; try { if (tab === 'biz' && biz) bizTab(); } catch (x) {} });
+async function installApp() { const p = window._ip; if (!p) return; p.prompt(); await p.userChoice; window._ip = null; bizTab(); }
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+boot();
+</script>
+</body>
+</html>
