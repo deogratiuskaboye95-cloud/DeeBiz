@@ -75,6 +75,8 @@ nav.dnav button.act div{transform:scale(1.12)}
 @media (min-width:768px){.pb-24>.rcard{max-width:440px}}
 @media print{.rcard{border-top-color:#000}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-800">
 <div id="app" class="max-w-md mx-auto p-4"></div>
@@ -243,6 +245,7 @@ function prodTab() {
     ${canEdit() ? '<button onclick="viewProd()" class="bg-indigo-600 text-white rounded-lg px-4 font-bold">+</button>' : ''}</div>
     <select id="cat" onchange="plist()" class="${inp} mb-3"><option value="">Zote</option><option value="__low">⚠ Stock ndogo</option>${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select>
     ${canEdit() && brl.length > 1 ? '<button onclick="viewStockAll()" class="w-full mb-3 text-sm border border-indigo-600 text-indigo-700 rounded-lg py-2 font-semibold">📊 Stock kwa kila tawi</button>' : ''}
+    ${canEdit() ? '<div class="grid grid-cols-2 gap-2 mb-3"><button onclick="viewLabels()" class="border border-slate-300 bg-white rounded-lg py-2 text-sm font-semibold">🏷 Chapa lebo</button><button onclick="genAllCodes()" class="border border-slate-300 bg-white rounded-lg py-2 text-sm font-semibold">⚙ Kodi zote</button></div>' : ''}
     <div id="plist"></div>`);
   plist();
 }
@@ -266,7 +269,8 @@ function viewProd(id) {
     <h2 class="font-bold mb-3">${id ? 'Hariri Bidhaa' : 'Bidhaa Mpya'}</h2>
     ${fld('Jina la bidhaa', 'name', p.name, 'text', 'required minlength="2"')}
     <label class="block mb-3"><span class="text-sm font-medium">Picha</span><input name="img" type="file" accept="image/*" class="${inp} mt-1 text-sm"></label>
-    <div class="grid grid-cols-2 gap-3">${fld('SKU', 'sku', p.sku)}${fld('Barcode', 'barcode', p.barcode)}</div>
+    <div class="grid grid-cols-2 gap-3">${fld('SKU', 'sku', p.sku)}${fld('Barcode', 'barcode', p.barcode, 'text', `data-pid="${id || ''}"`)}</div>
+    <div class="grid grid-cols-2 gap-2 mb-3"><button type="button" onclick="document.querySelector('[name=barcode]').value = nextCode()" class="border border-indigo-600 text-indigo-700 rounded-lg py-2 text-sm font-semibold">⚙ Tengeneza kodi</button><button type="button" onclick="openScan('fill')" class="border border-indigo-600 text-indigo-700 rounded-lg py-2 text-sm font-semibold">📷 Scan kodi</button></div>
     ${fld('Kategoria', 'category', p.category)}
     <div class="grid grid-cols-2 gap-3">${fld('Bei ya kununua', 'buy_price', p.buy_price ?? 0, 'number', 'min="0" step="any" required')}${fld('Bei ya kuuza', 'sell_price', p.sell_price ?? 0, 'number', 'min="0" step="any" required')}</div>
     <div class="grid grid-cols-2 gap-3">${fld('Kiwango cha tahadhari', 'min_stock', p.min_stock, 'number', 'min="0" step="1" required')}${id ? '' : fld('Idadi ya mwanzo', 'qty', 0, 'number', 'min="0" step="1"')}</div>
@@ -280,6 +284,7 @@ async function saveProd(e, id) {
   const bp = parseFloat(f.get('buy_price')), sp = parseFloat(f.get('sell_price')), ms = parseInt(f.get('min_stock')), q0 = id ? 0 : parseInt(f.get('qty') || 0);
   if (name.length < 2) return msg('Jina ni fupi mno');
   if ([bp, sp, ms, q0].some(n => isNaN(n) || n < 0)) return msg('Bei na idadi ziwe namba zisizo hasi');
+  const bcv = (f.get('barcode') || '').trim(); if (bcv && prods.some(x => x.barcode === bcv && x.id !== id)) return msg('Kodi hii tayari inatumika na bidhaa nyingine');
   if (file && file.size && (!file.type.startsWith('image/') || file.size > 2097152)) return msg('Picha tu, isizidi 2MB');
   $('go').disabled = true; msg('Inahifadhi...', true);
   try {
@@ -343,7 +348,7 @@ function bizTab() {
     <div class="text-sm text-slate-500 mt-2 space-y-0.5"><div>${esc(biz.phone)}${biz.email ? ' • ' + esc(biz.email) : ''}</div>${biz.address ? `<div>${esc(biz.address)}</div>` : ''}
       <div>Sarafu: ${esc(biz.currency)} • Kodi: ${esc(biz.tax_rate)}%${biz.tax_id ? ' • TIN: ' + esc(biz.tax_id) : ''}</div><div>Wadhifa wako: ${esc(profile.role)}</div></div>
     ${profile.role === 'owner' ? '<button onclick="viewForm(\'edit\')" class="mt-4 w-full border border-indigo-600 text-indigo-700 font-semibold rounded-lg py-2.5">Hariri Taarifa</button>' : ''}
-    ${profile.role === 'owner' ? '<button onclick="viewBranches()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">🏬 Matawi</button><button onclick="viewTeam()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">👥 Wafanyakazi</button>' : ''}${canFin() ? '<button onclick="viewReports()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">📊 Ripoti</button><button onclick="viewAudit()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">🧾 Audit Log</button>' : ''}${canFin() ? '<button onclick="viewExp()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">💸 Matumizi</button><button onclick="viewProfit()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">📈 Faida na Hasara</button>' : ''}
+    ${profile.role === 'owner' ? '<button onclick="viewBranches()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">🏬 Matawi</button><button onclick="viewTeam()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">👥 Wafanyakazi</button>' : ''}${canFin() ? '<button onclick="doBackup()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">💾 Pakua Backup (Excel)</button><button onclick="viewReports()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">📊 Ripoti</button><button onclick="viewAudit()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">🧾 Audit Log</button>' : ''}${canFin() ? '<button onclick="viewExp()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">💸 Matumizi</button><button onclick="viewProfit()" class="mt-2 w-full border border-slate-300 font-semibold rounded-lg py-2.5">📈 Faida na Hasara</button>' : ''}
     ${window._ip ? '<button onclick="installApp()" class="mt-2 w-full bg-indigo-600 text-white font-semibold rounded-lg py-2.5">📲 Weka DeeBiz kwenye simu / kompyuta</button>' : ''}
     <button onclick="logout()" class="mt-2 w-full text-slate-500 py-2.5">Toka</button></div>`);
 }
@@ -359,7 +364,7 @@ async function loadSales() {
   const rt = await sb.from('sale_returns').select('amount,created_at').gte('created_at', m.toISOString()); rets = rt.data || [];
 }
 function posTab() {
-  shell(`<div class="posgrid"><div><input id="q" oninput="posList()" placeholder="Tafuta bidhaa..." class="${inp} mb-2"><div id="plst" class="mb-3 max-h-56 overflow-y-auto"></div></div>
+  shell(`<div class="posgrid"><div><div class="flex gap-2 mb-2"><input id="q" oninput="posList()" onkeydown="if(event.key==='Enter')scanEnter(this)" placeholder="Tafuta au scan bidhaa..." class="${inp} flex-1"><button onclick="openScan()" class="bg-indigo-600 text-white rounded-lg px-4 text-lg">📷</button></div><div id="plst" class="mb-3 max-h-56 overflow-y-auto"></div></div>
   <div class="bg-white rounded-xl shadow p-3"><h2 class="font-semibold mb-2">Kikapu</h2><div id="cart"></div>
   <label class="block mt-2 text-sm">Punguzo (${esc(biz.currency)})<input id="disc" type="number" min="0" step="any" value="0" oninput="calc()" class="${inp} mt-1"></label>
   <label class="block mt-2 text-sm">Gharama ya delivery (${esc(biz.currency)}, hiari)<input id="dl" type="number" min="0" step="any" value="0" oninput="calc()" class="${inp} mt-1"></label>
@@ -383,9 +388,9 @@ function chg(id, d) {
 }
 function totals() {
   const sub = Object.entries(cart).reduce((s, [id, n]) => s + n * Number(prods.find(p => p.id === id).sell_price), 0);
-  const d = parseFloat($('disc').value) || 0, del = parseFloat($('dl').value) || 0, total = sub - d + del, pm = $('pm').value, credit = pm === 'credit', cash = pm === 'cash' || credit;
+  const cogs = Object.entries(cart).reduce((s, [id, n]) => s + n * Number(prods.find(p => p.id === id).buy_price || 0), 0), d = parseFloat($('disc').value) || 0, del = parseFloat($('dl').value) || 0, total = sub - d + del, pm = $('pm').value, credit = pm === 'credit', cash = pm === 'cash' || credit;
   const paid = cash ? (parseFloat($('paid').value) || 0) : total;
-  return { sub, d, del, total, cash, credit, paid, change: credit ? 0 : paid - total, due: credit ? total - paid : 0 };
+  return { sub, d, del, cogs, profit: sub - d - cogs, total, cash, credit, paid, change: credit ? 0 : paid - total, due: credit ? total - paid : 0 };
 }
 function cartView() {
   $('cart').innerHTML = Object.entries(cart).map(([id, n]) => { const p = prods.find(x => x.id === id);
@@ -398,7 +403,7 @@ function calc() {
   const t = totals(); $('paidw').style.display = t.cash ? '' : 'none';
   $('paidw').firstChild.textContent = t.credit ? 'Malipo ya awali (yanaweza kuwa 0)' : 'Kiasi alicholipa';
   $('tot').innerHTML = `<div class="flex justify-between"><span>Jumla ndogo</span><span>${fmt(t.sub)}</span></div><div class="flex justify-between"><span>Punguzo</span><span>${fmt(t.d)}</span></div>${t.del > 0 ? `<div class="flex justify-between"><span>Delivery</span><span>${fmt(t.del)}</span></div>` : ''}
-  <div class="flex justify-between text-lg font-bold"><span>JUMLA</span><span>${money(t.total)}</span></div>${t.credit ? `<div class="flex justify-between text-red-600"><span>Deni litakalowekwa</span><span>${fmt(t.due)}</span></div>` : t.cash ? `<div class="flex justify-between ${t.change < 0 ? 'text-red-600' : 'text-green-700'}"><span>Chenji</span><span>${fmt(t.change)}</span></div>` : ''}`;
+  <div class="flex justify-between text-lg font-bold"><span>JUMLA</span><span>${money(t.total)}</span></div>${canFin() ? `<div class="flex justify-between text-sm ${t.profit < 0 ? 'text-red-600' : 'text-green-700'}"><span>Faida (makadirio)</span><span>${fmt(t.profit)}</span></div>` : ''}${t.credit ? `<div class="flex justify-between text-red-600"><span>Deni litakalowekwa</span><span>${fmt(t.due)}</span></div>` : t.cash ? `<div class="flex justify-between ${t.change < 0 ? 'text-red-600' : 'text-green-700'}"><span>Chenji</span><span>${fmt(t.change)}</span></div>` : ''}`;
 }
 async function doSale() {
   const t = totals(), cu = $('cu').value || null;
@@ -411,7 +416,7 @@ async function doSale() {
   const r = await sb.rpc('complete_sale', { p_items: Object.entries(cart).map(([product_id, qty]) => ({ product_id, qty })), p_discount: t.d, p_delivery: t.del,
     p_method: $('pm').value, p_paid: t.paid, p_cname: $('cn').value, p_cphone: $('cp').value, p_customer: cu });
   if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
-  cart = {}; await loadData(); await loadCusts(); viewReceipt(r.data);
+  window._pf = { id: r.data, v: t.profit }; cart = {}; await loadData(); await loadCusts(); viewReceipt(r.data);
 }
 let lpUrl = null;
 function eff(c) {
@@ -460,6 +465,7 @@ async function viewReceipt(id) {
     <div class="text-xs text-slate-500 mt-1">${p.contact.map(c => esc(c)).join('<br>')}</div>
     <pre class="text-xs font-mono whitespace-pre-wrap text-left mt-3 pt-3 border-t border-dashed">${esc(p.body.join('\n'))}</pre>
     <div class="mt-3 pt-3 border-t border-dashed text-sm font-semibold">${esc(p.foot)}</div></div>
+    ${canFin() && window._pf && window._pf.id === id ? `<div class="no-print mt-3 rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-800">✅ Mauzo yamehifadhiwa na stock imepunguzwa.<br>Faida ya mauzo haya: <b>${money(window._pf.v)}</b></div>` : ''}
     <div class="no-print grid grid-cols-2 gap-2 mt-3 text-sm font-semibold">
     <button onclick="copyRc()" class="${btn}">Copy</button><button onclick="waRc()" class="${btn}">WhatsApp</button>
     <button onclick="smsRc()" class="${btn}">SMS</button><button onclick="window.print()" class="${btn}">Print</button>
@@ -1332,6 +1338,108 @@ async function applyBrand() {
     catch (e) { return; }
   }
   setBrand(c);
+}
+
+async function doBackup() {
+  if (!window.XLSX) return alert('Maktaba ya Excel haijapakia. Hakikisha una mtandao kisha jaribu tena.');
+  if (!navigator.onLine) return alert('Backup inahitaji mtandao.');
+  const T = [['Bidhaa', 'products', '*', ['id']], ['Stock kwa tawi', 'stock_levels', '*', ['product_id', 'branch_id']], ['Wateja', 'customers', '*', ['id']], ['Malipo ya wateja', 'customer_payments', '*', ['id']],
+    ['Wasambazaji', 'suppliers', '*', ['id']], ['Ununuzi', 'purchases', '*', ['id']], ['Mauzo', 'sales', '*', ['id']], ['Vipengee vya mauzo', 'sale_items', 'sale_id,name,qty,unit_price,line_total', ['id']],
+    ['Marejesho', 'sale_returns', '*', ['id']], ['Invoice', 'invoices', '*', ['id']], ['Vipengee vya invoice', 'invoice_items', '*', ['id']], ['Matumizi', 'expenses', '*', ['id']], ['Matawi', 'branches', '*', ['id']]];
+  const wb = XLSX.utils.book_new(), notes = [['Karatasi', 'Idadi ya safu', 'Hali']];
+  for (const [nm, tb, cols, ord] of T) {
+    try {
+      const rows = await all(() => ord.reduce((qq, c) => qq.order(c), sb.from(tb).select(cols)));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ taarifa: 'Hakuna data' }]), nm);
+      notes.push([nm, rows.length, 'sawa']);
+    } catch (e) { notes.push([nm, 0, 'imeshindwa: ' + (e.message || '')]); }
+  }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[biz.name], ['Backup ya ' + new Date().toLocaleString()], [], ...notes]), 'Maelezo');
+  const safe = (biz.name || 'DeeBiz').trim().replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '') || 'DeeBiz';
+  XLSX.writeFile(wb, `${safe}_Backup_${ymd(new Date())}.xlsx`);
+  alert('Backup imekamilika.\n' + notes.slice(1).map(n => n[0] + ': ' + n[1]).join('\n'));
+}
+
+let scn = null, scMode = 'pos', lastScan = { c: '', t: 0 };
+function nextCode() {
+  const nums = prods.map(p => parseInt(p.barcode)).filter(n => n >= 100000 && n < 999999999);
+  return String((nums.length ? Math.max(...nums) : 100000) + 1);
+}
+async function genAllCodes() {
+  const need = prods.filter(p => !p.barcode);
+  if (!need.length) return alert('Bidhaa zote tayari zina kodi.');
+  if (!confirm(`Tengeneza kodi kwa bidhaa ${need.length} zisizo na kodi?`)) return;
+  let n = Number(nextCode()), fail = 0;
+  for (const p of need) { const r = await sb.from('products').update({ barcode: String(n) }).eq('id', p.id).select(); if (r.error || !r.data.length) fail++; else n++; }
+  await loadData(); alert(`Kodi zimetengenezwa: ${need.length - fail}` + (fail ? `\nZimeshindwa: ${fail} (huna ruhusa?)` : '')); prodTab();
+}
+function bcImg(code) {
+  const c = document.createElement('canvas');
+  JsBarcode(c, String(code), { format: 'CODE128', width: 2, height: 60, displayValue: false, margin: 10 });
+  return c.toDataURL('image/png');
+}
+function viewLabels() {
+  if (!window.JsBarcode) return alert('Maktaba ya barcode haijapakia. Hakikisha una mtandao kisha fungua upya.');
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold mb-1">🏷 Chapa Lebo za Barcode</h2>
+    <p class="text-xs text-slate-500 mb-3">Weka idadi ya lebo kwa kila bidhaa, kisha pakua PDF (karatasi ya A4, lebo 24). Chapa kisha kata au tumia karatasi ya stickers. Bidhaa isiyo na kodi: tumia "⚙ Kodi zote" kwenye Bidhaa.</p>
+    ${prods.map((p, i) => `<div class="flex items-center gap-2 py-2 border-b text-sm"><div class="flex-1 min-w-0"><div class="truncate font-semibold">${esc(p.name)}</div><div class="text-xs text-slate-500">${money(p.sell_price)} • ${p.barcode ? esc(p.barcode) : '<span class="text-red-500">hakuna kodi</span>'}</div>${p.barcode ? `<img src="${bcImg(p.barcode)}" class="h-7 mt-1" style="max-width:100%">` : ''}</div>
+    <input id="lq${i}" type="number" min="0" step="1" value="0" ${p.barcode ? '' : 'disabled'} class="w-16 border rounded px-2 py-1.5 text-right"></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna bidhaa</p>'}
+    <button onclick="labelsPdf()" class="${btn} mt-3">Pakua PDF ya Lebo</button><button onclick="go('prod')" class="w-full py-3 text-slate-500">Rudi</button></div>`);
+}
+function drawLabel(d, p, x, y, W, H) {
+  d.setDrawColor(215); d.rect(x + .5, y + .5, W - 1, H - 1);
+  d.setFont('helvetica', 'bold'); d.setFontSize(8); const nm = d.splitTextToSize(p.name, W - 6).slice(0, 2);
+  d.text(nm, x + W / 2, y + 5, { align: 'center' });
+  d.setFontSize(11); d.text(biz.currency + ' ' + fmt(p.sell_price), x + W / 2, y + 5 + nm.length * 3.2 + 3.2, { align: 'center' });
+  d.addImage(bcImg(p.barcode), 'PNG', x + 4, y + H - 16, W - 8, 10);
+  d.setFont('courier', 'normal'); d.setFontSize(7); d.text(String(p.barcode), x + W / 2, y + H - 3, { align: 'center' });
+}
+function labelsPdf() {
+  const sel = prods.map((p, i) => ({ p, n: parseInt(($('lq' + i) || {}).value) || 0 })).filter(x => x.n > 0 && x.p.barcode);
+  if (!sel.length) return alert('Weka idadi ya lebo kwa angalau bidhaa moja.');
+  try {
+    const { jsPDF } = window.jspdf, d = new jsPDF({ unit: 'mm', format: 'a4' }), cols = 3, rows = 8, W = 63, H = 33, mx = (210 - cols * W) / 2, my = (297 - rows * H) / 2;
+    let i = 0;
+    sel.forEach(({ p, n }) => { for (let k = 0; k < n; k++) { if (i && i % (cols * rows) === 0) d.addPage(); const pos = i % (cols * rows); drawLabel(d, p, mx + (pos % cols) * W, my + Math.floor(pos / cols) * H, W, H); i++; } });
+    const safe = (biz.name || 'DeeBiz').trim().replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '') || 'DeeBiz';
+    d.save(`${safe}_Lebo_${ymd(new Date())}.pdf`);
+  } catch (e) { alert('PDF imeshindwa: ' + e.message); }
+}
+function scanEnter(el) {
+  const v = el.value.trim(), p = prods.find(x => x.barcode === v || x.sku === v);
+  if (p) { addCart(p.id); el.value = ''; posList(); }
+}
+function beep(ok) {
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.frequency.value = ok ? 880 : 220; o.connect(a.destination); o.start(); setTimeout(() => { o.stop(); a.close(); }, ok ? 110 : 260); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(ok ? 50 : [80, 40, 80]); } catch (e) {}
+}
+function openScan(mode) {
+  if (!window.Html5Qrcode) return alert('Maktaba ya scanner haijapakia. Hakikisha una mtandao kisha fungua upya.');
+  scMode = mode || 'pos';
+  const ov = document.createElement('div'); ov.id = 'scov'; ov.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column';
+  ov.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding:.75rem;color:#fff"><b>📷 ${scMode === 'fill' ? 'Scan barcode ya bidhaa' : 'Scan bidhaa'}</b><button onclick="closeScan()" style="background:#fff;color:#000;padding:.35rem .9rem;border-radius:.5rem;font-weight:600">Maliza</button></div>
+    <div id="scbox" style="flex:1;min-height:0"></div><div id="scres" style="background:#fff;padding:.75rem;font-size:.9rem;min-height:6.5rem">Elekeza kamera kwenye barcode...</div>`;
+  document.body.appendChild(ov);
+  const F = Html5QrcodeSupportedFormats;
+  scn = new Html5Qrcode('scbox', { formatsToSupport: [F.CODE_128, F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_39], verbose: false });
+  scn.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 130 } }, onScan, () => {})
+    .catch(e => { $('scres').textContent = 'Kamera imeshindwa kufunguka: ' + ((e && e.message) || e) + ' (inahitaji link ya https na ruhusa ya kamera)'; });
+}
+function closeScan() { const s = scn; scn = null; if (s) s.stop().then(() => s.clear()).catch(() => {}); const ov = $('scov'); if (ov) ov.remove(); }
+function onScan(text) {
+  const now = Date.now(); if (text === lastScan.c && now - lastScan.t < 1800) return; lastScan = { c: text, t: now };
+  const box = $('scres'); if (!box) return;
+  if (scMode === 'fill') {
+    const inp = document.querySelector('[name=barcode]');
+    if (prods.some(x => x.barcode === text && !(inp && inp.dataset.pid === x.id))) { beep(false); box.innerHTML = `<b style="color:#dc2626">Kodi hii tayari inatumika na bidhaa nyingine</b>`; return; }
+    if (inp) inp.value = text; beep(true); closeScan(); return;
+  }
+  const p = prods.find(x => x.barcode === text || x.sku === text);
+  if (!p) { beep(false); box.innerHTML = `<b style="color:#dc2626">Kodi haijulikani:</b> ${esc(text)}`; return; }
+  const n = (cart[p.id] || 0) + 1;
+  if (n > qty(p)) { beep(false); box.innerHTML = `<b style="color:#dc2626">${esc(p.name)}</b><br>Stock imeisha (zimebaki ${qty(p)}).`; return; }
+  cart[p.id] = n; beep(true); cartView();
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:.5rem"><div><b style="font-size:1.05rem">${esc(p.name)}</b><br><span style="color:#64748b">Kwenye kikapu: ${n} • stock iliyobaki: ${qty(p) - n}</span>${canFin() ? `<br><span style="color:#15803d">Faida kwa kimoja: ${fmt(p.sell_price - p.buy_price)}</span>` : ''}</div><b style="font-size:1.15rem;white-space:nowrap">${money(p.sell_price)}</b></div>`;
 }
 
 async function logout() { await sb.auth.signOut(); user = biz = profile = null; viewAuth('login'); }
