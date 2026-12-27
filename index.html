@@ -639,33 +639,14 @@ async function loadBuyers() {
 }
 function msgTab() {
   const t = [['debt', 'Madeni'], ['care', 'Wajulie Hali'], ['offer', 'Ofa Mpya']];
-  shell(`<div class="flex bg-slate-100 rounded-lg p-1 text-xs font-semibold mb-3">${t.map(([k, l]) => `<button onclick="mtab='${k}';msgTab()" class="flex-1 py-2 rounded-md ${mtab === k ? 'bg-white shadow' : 'text-slate-500'}">${l}</button>`).join('')}</div>${mtab === 'debt' ? debtHtml() : mtab === 'care' ? careHtml() : offerHtml()}`);
+  shell(`<div class="flex bg-slate-100 rounded-lg p-1 text-xs font-semibold mb-3">${t.map(([k, l]) => `<button onclick="mtab='${k}';bulkTpl=null;msgTab()" class="flex-1 py-2 rounded-md ${mtab === k ? 'bg-white shadow' : 'text-slate-500'}">${l}</button>`).join('')}</div>${mtab === 'debt' ? debtHtml() : mtab === 'care' ? careHtml() : offerHtml()}`);
   if (mtab === 'care') clist2();
-}
-function debtHtml() {
-  if (!debts.length) return '<p class="text-center text-slate-400 py-8">Hakuna wateja wenye deni 🎉</p>';
-  return `<div class="text-sm mb-2">Jumla ya madeni: <b class="text-red-600">${money(debts.reduce((s, d) => s + Number(d.c.balance), 0))}</b> • wateja ${debts.length}</div>` + debts.map(d => {
-    const c = d.c, ph = normPhone(c.phone), l = d.sales[0];
-    return `<div class="bg-white rounded-xl shadow p-3 mb-2"><div class="flex justify-between gap-2"><div class="min-w-0"><b>${esc(c.name)}</b>
-      <div class="text-xs ${ph ? 'text-slate-500' : 'text-red-500'}">${c.phone ? esc(c.phone) + (ph ? ' → +' + ph : ' (namba si sahihi)') : 'Hana namba ya simu'}</div>
-      <div class="text-xs text-slate-400">${l ? 'Risiti ya mkopo: ' + esc(l.receipt_no) + ' • ' + new Date(l.created_at).toLocaleDateString() + (d.sales.length > 1 ? ` (+${d.sales.length - 1} nyingine)` : '') : 'Hakuna risiti ya mkopo inayoonekana'}</div></div>
-      <b class="text-red-600 whitespace-nowrap">${money(c.balance)}</b></div><button onclick="viewDebt('${c.id}')" class="${btn} mt-2 text-sm">Kumbusha</button></div>`;
-  }).join('');
 }
 function viewDebt(id) {
   const d = debts.find(x => x.c.id === id), c = d.c, l = d.sales[0], deni = biz.currency + ' ' + fmt(c.balance);
   const v = { ...bv(), jina: c.name, risiti: d.sales.slice(0, 3).map(x => x.receipt_no).join(', '), tarehe: l ? new Date(l.created_at).toLocaleDateString() : '' };
   const text = `Habari ${v.jina}, tunatumaini u mzima. Tunakukumbusha kwa heshima kuhusu deni lako la ${deni}${v.risiti ? ` (risiti ${v.risiti}${v.tarehe ? ', ' + v.tarehe : ''})` : ''}. Tafadhali kamilisha malipo mapema kadri uwezavyo. Asante kwa ushirikiano wako.\n\n${v.biashara}\nSimu: ${v.simu}`;
   viewComposer({ title: 'Ukumbusho wa deni: ' + c.name, sub: 'Deni lililobaki: ' + deni, phone: c.phone, text });
-}
-function careHtml() {
-  return `<input id="cs" oninput="clist2()" placeholder="Tafuta mteja (jina au simu)" class="${inp} mb-2"><p class="text-xs text-slate-400 mb-2">Wateja walionunua awali (walio na jina/namba kwenye mauzo) na wateja uliowaandikisha.</p><div id="cl2"></div>`;
-}
-function clist2() {
-  const q = ($('cs').value || '').toLowerCase();
-  $('cl2').innerHTML = buyers.map((b, i) => ({ b, i })).filter(x => !q || (x.b.name + ' ' + x.b.phone).toLowerCase().includes(q)).slice(0, 40).map(({ b, i }) =>
-    `<button onclick="viewCare(${i})" class="w-full text-left bg-white rounded-xl shadow p-3 mb-2 flex justify-between"><span><b>${esc(b.name || '(bila jina)')}</b><br><span class="text-xs ${normPhone(b.phone) ? 'text-slate-500' : 'text-red-500'}">${esc(b.phone || 'Hana namba')}</span></span><span class="text-xs text-slate-400 self-center">${b.last ? 'Alinunua ' + new Date(b.last).toLocaleDateString() : ''}</span></button>`).join('')
-    || '<p class="text-center text-slate-400 py-8">Hakuna wateja bado</p>';
 }
 function viewCare(i) {
   const b = buyers[i], v = { ...bv(), jina: b.name || 'mteja wetu' };
@@ -689,7 +670,7 @@ function buildOffer() {
   const text = [`✨ ${biz.name.toUpperCase()} ✨`, ...(biz.business_subtitle ? [biz.business_subtitle] : []), '', '🆕 BIDHAA MPYA', ofr.on,
     ...(ofr.od ? ['', ofr.od] : []), ...(ofr.oo ? ['', '🎁 OFA: ' + ofr.oo] : []), '', '📞 Wasiliana nasi: ' + biz.phone,
     ...(biz.address ? ['📍 ' + biz.address] : []), ...(biz.motto ? ['', biz.motto] : [])].join('\n');
-  viewComposer({ title: 'Tangazo la Bidhaa Mpya', sub: 'Acha namba tupu ili uchague mpokeaji ndani ya WhatsApp/SMS', phone: '', text });
+  viewComposer({ title: 'Tangazo la Bidhaa Mpya', sub: 'Tuma kwa mteja mmoja (weka namba), au bonyeza "Tuma kwa wateja wengi"', phone: '', text, offerBulk: true });
 }
 function viewComposer(o) {
   cmp = o;
@@ -698,6 +679,7 @@ function viewComposer(o) {
     <label class="block mb-1 text-sm font-medium">Namba ya simu<input id="mp" type="tel" value="${esc(o.phone || '')}" oninput="chkPhone()" class="${inp} mt-1"></label><div id="pw" class="text-xs mb-3"></div>
     <label class="block mb-3 text-sm font-medium">Ujumbe (unaweza kuuhariri)<textarea id="mt" rows="10" class="${inp} mt-1">${esc(o.text)}</textarea></label>
     <div class="grid grid-cols-3 gap-2 text-sm font-semibold"><button onclick="sendMsg('wa')" class="${btn}">WhatsApp</button><button onclick="sendMsg('sms')" class="${btn}">SMS</button><button onclick="sendMsg('copy')" class="${btn}">Copy</button></div>
+    ${o.offerBulk ? `<button onclick="offerPick()" class="w-full mt-2 border-2 border-indigo-600 text-indigo-700 rounded-lg py-2.5 font-semibold">👥 Tuma kwa wateja wengi</button>` : ''}
     <div id="msg"></div><button onclick="msgTab()" class="w-full py-3 text-slate-500">Rudi</button></div>`);
   chkPhone();
 }
@@ -1441,6 +1423,81 @@ function onScan(text) {
   cart[p.id] = n; beep(true); cartView();
   box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:.5rem"><div><b style="font-size:1.05rem">${esc(p.name)}</b><br><span style="color:#64748b">Kwenye kikapu: ${n} • stock iliyobaki: ${qty(p) - n}</span>${canFin() ? `<br><span style="color:#15803d">Faida kwa kimoja: ${fmt(p.sell_price - p.buy_price)}</span>` : ''}</div><b style="font-size:1.15rem;white-space:nowrap">${money(p.sell_price)}</b></div>`;
 }
+
+let selB = new Set(), selD = new Set(), bulk = null, bulkTpl = null;
+const bkey = b => normPhone(b.phone) || '';
+const per = (t, r) => t.replace(/\{(\w+)\}/g, (m, k) => k === 'jina' ? (r.name || 'mteja wetu') : (r.vars && r.vars[k] != null ? r.vars[k] : m));
+const keepVars = t => fill(t, { ...bv(), jina: '{jina}', deni: '{deni}', risiti_maelezo: '{risiti_maelezo}' });
+function debtHtml() {
+  if (!debts.length) return '<p class="text-center text-slate-400 py-8">Hakuna wateja wenye deni 🎉</p>';
+  return `<div class="flex justify-between items-center mb-2 text-sm"><span>Jumla: <b class="text-red-600">${money(debts.reduce((s, d) => s + Number(d.c.balance), 0))}</b> • wateja ${debts.length}</span>
+    <span class="flex gap-1"><button onclick="selAllD(true)" class="border rounded px-2 py-1 text-xs bg-white">Wote</button><button onclick="selAllD(false)" class="border rounded px-2 py-1 text-xs bg-white">Ondoa</button></span></div>
+    <button onclick="debtNext()" class="${btn} mb-3 text-sm">Kumbusha waliochaguliwa (<span id="dcnt">${selD.size}</span>)</button>` + debts.map(d => {
+    const c = d.c, ph = normPhone(c.phone), l = d.sales[0];
+    return `<div class="bg-white rounded-xl shadow p-3 mb-2"><div class="flex gap-3"><input type="checkbox" ${ph ? '' : 'disabled'} ${ph && selD.has(c.id) ? 'checked' : ''} onchange="togD('${c.id}',this.checked)" class="w-5 h-5 mt-1"><div class="flex-1 min-w-0"><div class="flex justify-between gap-2"><b>${esc(c.name)}</b><b class="text-red-600 whitespace-nowrap">${money(c.balance)}</b></div>
+      <div class="text-xs ${ph ? 'text-slate-500' : 'text-red-500'}">${c.phone ? esc(c.phone) + (ph ? ' → +' + ph : ' (namba si sahihi)') : 'Hana namba ya simu'}</div>
+      <div class="text-xs text-slate-400">${l ? 'Risiti ya mkopo: ' + esc(l.receipt_no) + ' • ' + new Date(l.created_at).toLocaleDateString() + (d.sales.length > 1 ? ` (+${d.sales.length - 1} nyingine)` : '') : 'Hakuna risiti ya mkopo inayoonekana'}</div></div></div>
+      <button onclick="viewDebt('${c.id}')" class="${btn} mt-2 text-sm">Kumbusha huyu</button></div>`;
+  }).join('');
+}
+function togD(id, on) { on ? selD.add(id) : selD.delete(id); $('dcnt').textContent = selD.size; }
+function selAllD(on) { debts.forEach(d => { if (normPhone(d.c.phone)) on ? selD.add(d.c.id) : selD.delete(d.c.id); }); msgTab(); }
+function debtNext() {
+  const rec = debts.filter(d => selD.has(d.c.id)).map(d => ({ name: d.c.name, phone: d.c.phone, vars: { deni: biz.currency + ' ' + fmt(d.c.balance),
+    risiti_maelezo: d.sales[0] ? ` (risiti ${d.sales.slice(0, 3).map(x => x.receipt_no).join(', ')}, ${new Date(d.sales[0].created_at).toLocaleDateString()})` : '' } }));
+  viewBulkCompose(rec, 'Habari {jina}, tunatumaini u mzima. Tunakukumbusha kwa heshima kuhusu deni lako la {deni}{risiti_maelezo}. Tafadhali kamilisha malipo mapema kadri uwezavyo. Asante kwa ushirikiano wako.\n\n{biashara}\nSimu: {simu}', false);
+}
+function careHtml() {
+  return `<input id="cs" oninput="clist2()" placeholder="Tafuta mteja (jina au simu)" class="${inp} mb-2">
+    <div class="bg-white rounded-xl shadow p-3 mb-3"><div class="flex justify-between items-center text-sm mb-2"><span>Waliochaguliwa: <b id="bcnt">${selB.size}</b></span><span class="flex gap-1"><button onclick="selAllB(true)" class="border rounded px-2 py-1 text-xs">Wote</button><button onclick="selAllB(false)" class="border rounded px-2 py-1 text-xs">Ondoa</button></span></div>
+    <button onclick="careNext()" class="${btn} text-sm">Endelea kutuma ▶</button>${bulkTpl ? '<p class="text-xs text-indigo-700 mt-2">Tangazo lako litatumwa kwa utakaowachagua.</p>' : '<p class="text-xs text-slate-400 mt-2">Tiki wateja wengi, au bonyeza jina la mteja mmoja kumtumia peke yake.</p>'}</div><div id="cl2"></div>`;
+}
+function bFilter() { const q = ($('cs').value || '').toLowerCase(); return buyers.filter(b => !q || (b.name + ' ' + b.phone).toLowerCase().includes(q)); }
+function clist2() {
+  const rows = bFilter();
+  $('cl2').innerHTML = rows.slice(0, 300).map(b => { const i = buyers.indexOf(b), k = bkey(b);
+    return `<div class="bg-white rounded-xl shadow p-3 mb-2 flex items-center gap-3"><input type="checkbox" ${k ? '' : 'disabled'} ${k && selB.has(k) ? 'checked' : ''} onchange="togB('${k}',this.checked)" class="w-5 h-5">
+    <button onclick="viewCare(${i})" class="flex-1 text-left min-w-0"><b>${esc(b.name || '(bila jina)')}</b><br><span class="text-xs ${k ? 'text-slate-500' : 'text-red-500'}">${esc(b.phone || 'Hana namba')}</span></button>
+    <span class="text-xs text-slate-400">${b.last ? new Date(b.last).toLocaleDateString() : ''}</span></div>`; }).join('') || '<p class="text-center text-slate-400 py-8">Hakuna wateja bado</p>';
+}
+function togB(k, on) { on ? selB.add(k) : selB.delete(k); $('bcnt').textContent = selB.size; }
+function selAllB(on) { bFilter().forEach(b => { const k = bkey(b); if (k) on ? selB.add(k) : selB.delete(k); }); $('bcnt').textContent = selB.size; clist2(); }
+function careNext() {
+  const rec = buyers.filter(b => selB.has(bkey(b))).map(b => ({ name: b.name, phone: b.phone }));
+  viewBulkCompose(rec, bulkTpl || CARE[0].t, !bulkTpl);
+}
+function offerPick() { bulkTpl = $('mt').value; selB = new Set(); mtab = 'care'; msgTab(); }
+function viewBulkCompose(rec, tpl, withTpl) {
+  if (!rec.length) return alert('Chagua angalau mteja mmoja mwenye namba sahihi.');
+  bulk = { rec, i: 0, sent: 0, skip: 0, pending: false, tpl: '' };
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><h2 class="font-bold">Tuma kwa wateja ${rec.length}</h2>
+    <p class="text-xs text-slate-500 mb-3">Andika ujumbe mara moja. <b>{jina}</b> itabadilishwa na jina la kila mteja.</p>
+    ${withTpl ? `<label class="block mb-3 text-sm font-medium">Template<select onchange="$('mt').value=keepVars(CARE[this.value].t);bprev()" class="${inp} mt-1">${CARE.map((t, i) => `<option value="${i}">${esc(t.l)}</option>`).join('')}</select></label>` : ''}
+    <label class="block mb-1 text-sm font-medium">Ujumbe (unaweza kuuhariri)</label><textarea id="mt" rows="9" oninput="bprev()" class="${inp}">${esc(keepVars(tpl))}</textarea>
+    <div class="text-xs text-slate-400 mt-2">Mfano kwa ${esc(rec[0].name || 'mteja')}:</div><div id="bprev" class="text-xs bg-slate-50 rounded p-2 whitespace-pre-wrap"></div>
+    <button onclick="startBulk()" class="${btn} mt-3">Anza kutuma (${rec.length})</button><button onclick="msgTab()" class="w-full py-3 text-slate-500">Rudi</button></div>`);
+  bprev();
+}
+function bprev() { $('bprev').textContent = per($('mt').value, bulk.rec[0]); }
+function startBulk() { const t = $('mt').value.trim(); if (!t) return alert('Ujumbe ni tupu'); bulk.tpl = t; bulk.i = 0; bulkTpl = null; bulkStep(); }
+function bulkStep() {
+  const r = bulk.rec[bulk.i]; bulk.pending = false;
+  if (!r) return shell(`<div class="bg-white p-5 rounded-xl shadow text-center"><div class="text-4xl mb-2">✅</div><h2 class="font-bold">Umemaliza</h2><p class="text-sm text-slate-500 mt-1">Zilizofunguliwa: ${bulk.sent} • Zilizorukwa: ${bulk.skip}</p><button onclick="bulkMove(-1)" class="w-full mt-3 border rounded-lg py-2 text-sm">◀ Rudi nyuma</button><button onclick="selB=new Set();selD=new Set();msgTab()" class="${btn} mt-3">Rudi kwenye Ujumbe</button></div>`);
+  shell(`<div class="bg-white p-4 rounded-xl shadow"><div class="flex justify-between text-sm"><b>${bulk.i + 1} / ${bulk.rec.length}</b><span class="text-slate-500">Zilizofunguliwa: ${bulk.sent}</span></div>
+    <div class="h-2 bg-slate-100 rounded my-2"><div class="h-2 rounded bg-indigo-500" style="width:${Math.round(bulk.i / bulk.rec.length * 100)}%"></div></div>
+    <h2 class="font-bold">${esc(r.name || 'Mteja')}</h2><div class="text-xs text-slate-500 mb-2">+${normPhone(r.phone)}</div>
+    <div class="text-sm bg-slate-50 rounded-lg p-3 whitespace-pre-wrap mb-3">${esc(per(bulk.tpl, r))}</div>
+    <div class="grid grid-cols-2 gap-2"><button onclick="bulkSend('wa')" class="${btn}">WhatsApp</button><button onclick="bulkSend('sms')" class="${btn}">SMS</button></div>
+    <div class="grid grid-cols-3 gap-2 mt-2 text-sm"><button onclick="bulkMove(-1)" class="border rounded-lg py-2">◀ Nyuma</button><button onclick="bulkMove(1,true)" class="border rounded-lg py-2">Ruka ▶</button><button onclick="bulk.pending=false;msgTab()" class="border rounded-lg py-2">Acha</button></div>
+    <p class="text-xs text-slate-400 mt-3">Tuma ujumbe, kisha rudi kwenye DeeBiz: mpokeaji anayefuata anaonekana mwenyewe.</p></div>`);
+}
+function bulkSend(k) {
+  const r = bulk.rec[bulk.i], t = per(bulk.tpl, r), n = normPhone(r.phone);
+  bulk.pending = true;
+  if (k === 'wa') window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank'); else location.href = 'sms:+' + n + '?body=' + encodeURIComponent(t);
+}
+function bulkMove(d, skip) { if (skip) bulk.skip++; bulk.i = Math.max(0, bulk.i + d); bulkStep(); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && bulk && bulk.pending) { bulk.pending = false; bulk.sent++; bulk.i++; bulkStep(); } });
 
 async function logout() { await sb.auth.signOut(); user = biz = profile = null; viewAuth('login'); }
 
