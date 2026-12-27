@@ -371,7 +371,7 @@ function posTab() {
   <label class="block mt-2 text-sm">Mteja<select id="cu" class="${inp} mt-1"><option value="">Mteja wa kawaida</option>${custs.map(c => `<option value="${c.id}">${esc(c.name)}${c.balance > 0 ? ' (deni ' + fmt(c.balance) + ')' : ''}</option>`).join('')}</select></label>
   <label class="block mt-2 text-sm">Njia ya malipo<select id="pm" onchange="calc()" class="${inp} mt-1">${Object.entries(PM).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
   <label id="paidw" class="block mt-2 text-sm">Kiasi alicholipa<input id="paid" type="number" min="0" step="any" oninput="calc()" class="${inp} mt-1"></label>
-  <div class="grid grid-cols-2 gap-2 mt-2"><input id="cn" placeholder="Jina la mteja (hiari)" class="${inp}"><input id="cp" type="tel" placeholder="Simu 0754..." class="${inp}"></div>
+  <div class="grid grid-cols-2 gap-2 mt-2"><input id="cn" placeholder="Jina la mteja (hiari)" class="${inp}"><input id="cp" type="tel" oninput="cpLook()" placeholder="Simu 0754..." class="${inp}"></div><div class="text-xs text-slate-400 mt-1">Jina au namba mpya inahifadhiwa kiotomatiki kama mteja.</div>
   <div id="tot" class="mt-3 text-sm"></div><button id="go" onclick="doSale()" class="${btn} mt-3">Kamilisha Mauzo</button><div id="msg"></div></div></div>`);
   posList(); cartView();
 }
@@ -414,9 +414,9 @@ async function doSale() {
   else if (t.paid < t.total) return msg('Kiasi kilicholipwa ni pungufu');
   $('go').disabled = true; msg('Inahifadhi...', true);
   const r = await sb.rpc('complete_sale', { p_items: Object.entries(cart).map(([product_id, qty]) => ({ product_id, qty })), p_discount: t.d, p_delivery: t.del,
-    p_method: $('pm').value, p_paid: t.paid, p_cname: $('cn').value, p_cphone: $('cp').value, p_customer: cu });
+    p_method: $('pm').value, p_paid: t.paid, p_cname: $('cn').value, p_cphone: normPhone($('cp').value) || $('cp').value, p_customer: cu });
   if (r.error) { msg(r.error.message); $('go').disabled = false; return; }
-  window._pf = { id: r.data, v: t.profit }; cart = {}; await loadData(); await loadCusts(); viewReceipt(r.data);
+  window._pf = { id: r.data, v: t.profit }; const nc0 = custs.length, nm0 = ($('cn').value || $('cp').value || '').trim(); cart = {}; await loadData(); await loadCusts(); if (!cu && custs.length > nc0) window._newc = { id: r.data, name: nm0 }; viewReceipt(r.data);
 }
 let lpUrl = null;
 function eff(c) {
@@ -465,6 +465,7 @@ async function viewReceipt(id) {
     <div class="text-xs text-slate-500 mt-1">${p.contact.map(c => esc(c)).join('<br>')}</div>
     <pre class="text-xs font-mono whitespace-pre-wrap text-left mt-3 pt-3 border-t border-dashed">${esc(p.body.join('\n'))}</pre>
     <div class="mt-3 pt-3 border-t border-dashed text-sm font-semibold">${esc(p.foot)}</div></div>
+    ${window._newc && window._newc.id === id ? `<div class="no-print mt-3 rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-sm text-indigo-800">👤 Mteja mpya amehifadhiwa: <b>${esc(window._newc.name)}</b>. Utamkuta kwenye tabo ya Wateja.</div>` : ''}
     ${canFin() && window._pf && window._pf.id === id ? `<div class="no-print mt-3 rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-800">✅ Mauzo yamehifadhiwa na stock imepunguzwa.<br>Faida ya mauzo haya: <b>${money(window._pf.v)}</b></div>` : ''}
     <div class="no-print grid grid-cols-2 gap-2 mt-3 text-sm font-semibold">
     <button onclick="copyRc()" class="${btn}">Copy</button><button onclick="waRc()" class="${btn}">WhatsApp</button>
@@ -1498,6 +1499,12 @@ function bulkSend(k) {
 }
 function bulkMove(d, skip) { if (skip) bulk.skip++; bulk.i = Math.max(0, bulk.i + d); bulkStep(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && bulk && bulk.pending) { bulk.pending = false; bulk.sent++; bulk.i++; bulkStep(); } });
+
+function cpLook() {
+  const n = normPhone($('cp').value); if (!n) return;
+  const c = custs.find(x => normPhone(x.phone) === n);
+  if (c) { $('cu').value = c.id; $('cn').value = c.name; }
+}
 
 async function logout() { await sb.auth.signOut(); user = biz = profile = null; viewAuth('login'); }
 
