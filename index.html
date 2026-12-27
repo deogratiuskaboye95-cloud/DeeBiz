@@ -457,6 +457,7 @@ async function viewReceipt(id) {
   if (s.error) return alert(s.error.message);
   rc = { s: s.data, items: i.data || [] };
   const rr = await sb.from('sale_returns').select('ref_no,amount,created_at,reason').eq('sale_id', id); rc.rets = rr.data || [];
+    if (canFin()) { const sp = await sb.rpc('sale_profit', { p_sale: id }); rc.pf = sp.error ? null : sp.data; }
   const p = rcParts();
   render(`<div class="rcard bg-white p-4 rounded-xl shadow text-center">${circ(biz.logo_url, 80)}
     <div class="text-xl font-extrabold mt-2 break-words">${esc(biz.name)}</div>
@@ -465,8 +466,9 @@ async function viewReceipt(id) {
     <div class="text-xs text-slate-500 mt-1">${p.contact.map(c => esc(c)).join('<br>')}</div>
     <pre class="text-xs font-mono whitespace-pre-wrap text-left mt-3 pt-3 border-t border-dashed">${esc(p.body.join('\n'))}</pre>
     <div class="mt-3 pt-3 border-t border-dashed text-sm font-semibold">${esc(p.foot)}</div></div>
+    ${rc.pf ? profitCard(rc.pf) : ''}
     ${window._newc && window._newc.id === id ? `<div class="no-print mt-3 rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-sm text-indigo-800">👤 Mteja mpya amehifadhiwa: <b>${esc(window._newc.name)}</b>. Utamkuta kwenye tabo ya Wateja.</div>` : ''}
-    ${canFin() && window._pf && window._pf.id === id ? `<div class="no-print mt-3 rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-800">✅ Mauzo yamehifadhiwa na stock imepunguzwa.<br>Faida ya mauzo haya: <b>${money(window._pf.v)}</b></div>` : ''}
+    ${!rc.pf && canFin() && window._pf && window._pf.id === id ? `<div class="no-print mt-3 rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-800">✅ Mauzo yamehifadhiwa na stock imepunguzwa.<br>Faida ya mauzo haya: <b>${money(window._pf.v)}</b></div>` : ''}
     <div class="no-print grid grid-cols-2 gap-2 mt-3 text-sm font-semibold">
     <button onclick="copyRc()" class="${btn}">Copy</button><button onclick="waRc()" class="${btn}">WhatsApp</button>
     <button onclick="smsRc()" class="${btn}">SMS</button><button onclick="window.print()" class="${btn}">Print</button>
@@ -1174,7 +1176,7 @@ async function buildRep() {
   if (rk === 'products') {
     const x = await sb.rpc('product_performance', { p_from: F, p_to: T }); if (x.error) throw x.error;
     const rows = x.data.map(p => [p.name, p.qty, p.revenue, p.profit]);
-    return { title: 'Utendaji wa Bidhaa', sub, headers: ['Bidhaa', 'Idadi iliyouzwa', 'Mauzo', 'Faida'], rows, total: ['JUMLA', sumC(rows, 1), sumC(rows, 2), sumC(rows, 3)], chart: rows.slice(0, 10).map(p => [p[0], p[1]]), note: 'Chati: bidhaa 10 zinazouzwa zaidi (kwa idadi). Mauzo ni kabla ya punguzo la jumla la risiti.' };
+    return { title: 'Utendaji wa Bidhaa', sub, headers: ['Bidhaa', 'Idadi iliyouzwa', 'Mauzo', 'Faida'], rows, total: ['JUMLA', sumC(rows, 1), sumC(rows, 2), sumC(rows, 3)], chart: rows.slice(0, 10).map(p => [p[0], p[1]]), note: 'Chati: bidhaa 10 zinazouzwa zaidi (kwa idadi). Mauzo na faida ni baada ya punguzo la risiti (linagawanywa sawia kwa kila bidhaa).' };
   }
   if (rk === 'pl') {
     const x = await getProfit(r); if (x.error) throw x.error; const d = x.data;
@@ -1504,6 +1506,24 @@ function cpLook() {
   const n = normPhone($('cp').value); if (!n) return;
   const c = custs.find(x => normPhone(x.phone) === n);
   if (c) { $('cu').value = c.id; $('cn').value = c.name; }
+}
+
+function profitCard(p) {
+  const r = (l, v, c = '') => `<div class="flex justify-between py-1 text-sm ${c}"><span>${l}</span><b>${money(v)}</b></div>`;
+  return `<div class="no-print mt-3 rounded-xl bg-green-50 border border-green-200 p-3"><div class="font-semibold text-green-800 mb-1">💰 Faida ya risiti hii (owner/manager tu)</div>
+    ${r('Mauzo ya bidhaa', p.revenue + p.discount)}${p.discount > 0 ? r('− Punguzo ulilompa mteja', p.discount) : ''}${r('= Mauzo halisi', p.revenue, 'font-semibold')}${r('− Gharama ya bidhaa (bei ya kununua)', p.cogs)}
+    ${p.returned > 0 ? r('− Marejesho', p.returned) + r('+ Gharama ya bidhaa zilizorudi', p.cogs_returned) : ''}
+    <div class="flex justify-between pt-2 border-t mt-1 font-bold ${p.profit < 0 ? 'text-red-600' : 'text-green-700'}"><span>${p.profit < 0 ? 'Hasara' : 'Faida'}</span><span>${money(p.profit)}</span></div>
+    <div class="text-xs text-slate-500 mt-2">Mteja alilipa: ${money(p.paid)}${p.due > 0 ? ` • Deni: ${money(p.due)}` : ''}${p.delivery > 0 ? ` • Delivery ${money(p.delivery)} (haijajumuishwa kwenye faida hii)` : ''}</div>
+    ${p.due > 0 ? '<div class="text-xs text-amber-700 mt-1">Sehemu ya faida hii bado haijapokelewa kwa sababu ya deni.</div>' : ''}
+    ${p.fully_returned && profile.role === 'owner' ? '<button onclick="delSale()" class="w-full mt-3 border border-red-300 text-red-700 rounded-lg py-2 text-sm font-semibold">🗑 Futa rekodi hii (imerudishwa yote)</button>' : ''}</div>`;
+}
+async function delSale() {
+  const p = rc.pf || {};
+  if (!confirm('Futa rekodi hii ya mauzo na marejesho yake? Stock, deni na faida tayari vimerekebishwa na marejesho.' + (p.delivery > 0 ? `\n\nTahadhari: delivery ya ${fmt(p.delivery)} pia itaondoka kwenye mapato.` : '') + '\n\nHatua hii haiwezi kurudishwa.')) return;
+  const r = await sb.rpc('delete_sale', { p_sale: rc.s.id });
+  if (r.error) return alert(r.error.message);
+  go('dash');
 }
 
 async function logout() { await sb.auth.signOut(); user = biz = profile = null; viewAuth('login'); }
