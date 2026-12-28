@@ -228,11 +228,18 @@ function draw() { tab === 'dash' ? dash() : tab === 'pos' ? posTab() : tab === '
 
 function dash() {
   const t0 = new Date(); t0.setHours(0, 0, 0, 0); const tod = sales.filter(x => new Date(x.created_at) >= t0), lows = prods.filter(low), val = prods.reduce((s, p) => s + qty(p) * Number(p.buy_price), 0);
+  const retToday = rets.filter(x => new Date(x.created_at) >= t0).reduce((a, x) => a + Number(x.amount), 0), salesToday = sumT(tod) - retToday;
   const card = (l, v) => `<div class="stat bg-white rounded-xl shadow p-3"><div class="text-xs text-slate-500">${l}</div><div class="text-lg font-bold">${v}</div></div>`;
+  const pcol = n => n < 0 ? 'text-red-600' : 'text-green-700';
+  const heroProfit = profT ? `<div><div class="text-xs opacity-80">${profT.net < 0 ? 'Hasara ya leo' : 'Faida ya leo'}</div><div class="text-xl font-extrabold break-words">${money(profT.net)}</div></div>` : '';
+  const heroSub = profT ? `<div class="mt-2 text-xs opacity-80">Faida ghafi ${fmt(profT.gross)}${Number(profT.delivery) > 0 ? ' + delivery ' + fmt(profT.delivery) : ''} − matumizi ${fmt(profT.expenses)}</div>` : '';
+  const monthCard = prof ? `<div class="stat bg-white rounded-xl shadow p-3 mb-3"><div class="text-xs text-slate-500">${prof.net < 0 ? 'Hasara ya mwezi mzima' : 'Faida ya mwezi mzima'}</div><div class="text-2xl font-extrabold ${pcol(prof.net)}">${money(prof.net)}</div>
+    <div class="text-xs text-slate-400 mt-1">Faida ghafi ${fmt(prof.gross)} − matumizi ${fmt(prof.expenses)}${Number(prof.delivery) > 0 ? ' + delivery ' + fmt(prof.delivery) : ''}</div></div>` : '';
   shell(`<div class="dashwrap"><div><div class="hero mb-4"><div class="flex items-center gap-3">${circ(biz.logo_url, 52)}<div class="min-w-0"><div class="text-xs opacity-80">${greet()}</div><div class="text-lg font-extrabold leading-tight truncate">${esc(biz.name)}</div>${biz.motto ? `<div class="text-xs opacity-80 truncate" style="font-style:italic">${esc(biz.motto)}</div>` : ''}</div></div>
-    <div class="mt-4 text-xs opacity-80">Mauzo leo</div><div class="text-3xl font-extrabold">${money(sumT(tod) - rets.filter(x => new Date(x.created_at) >= t0).reduce((a, x) => a + Number(x.amount), 0))}</div></div><div class="grid grid-cols-2 gap-3 dgrid">
+    <div class="mt-4 grid ${profT ? 'grid-cols-2' : 'grid-cols-1'} gap-3"><div><div class="text-xs opacity-80">Mauzo ya leo</div><div class="${profT ? 'text-xl' : 'text-3xl'} font-extrabold break-words">${money(salesToday)}</div></div>${heroProfit}</div>${heroSub}</div>
+    ${monthCard}<div class="grid grid-cols-2 gap-3 dgrid">
     ${card('Bidhaa', prods.length)}${card('Stock ndogo', `<span class="${lows.length ? 'text-red-600' : ''}">${lows.length}</span>`)}
-    ${card('Thamani ya stock', money(val))}${card('Mauzo leo', money(sumT(tod) - rets.filter(x => new Date(x.created_at) >= t0).reduce((a, x) => a + Number(x.amount), 0)))}${card('Mauzo mwezi huu', money(sumT(sales) - rets.reduce((a, x) => a + Number(x.amount), 0)))}${card('Miamala leo', tod.length)}${card('Madeni ya wateja', money(custs.reduce((a, c) => a + Number(c.balance), 0)))}${prof ? card('Matumizi mwezi huu', money(prof.expenses)) + card(prof.net < 0 ? 'Hasara (mwezi)' : 'Faida halisi (mwezi)', `<span class="${prof.net < 0 ? 'text-red-600' : 'text-green-700'}">${money(prof.net)}</span>`) : ''}</div>
+    ${card('Thamani ya stock', money(val))}${card('Mauzo mwezi huu', money(sumT(sales) - rets.reduce((a, x) => a + Number(x.amount), 0)))}${card('Miamala leo', tod.length)}${card('Madeni ya wateja', money(custs.reduce((a, c) => a + Number(c.balance), 0)))}${prof ? card('Matumizi mwezi huu', money(prof.expenses)) : ''}</div>
     </div><div><h2 class="font-semibold mt-5 mb-2">Bidhaa zinazoisha</h2>
     ${lows.map(p => `<div class="bg-white rounded-lg p-3 mb-2 flex justify-between text-sm"><span>${esc(p.name)}</span><b class="text-red-600">${qty(p)} / ${p.min_stock}</b></div>`).join('') || '<p class="text-sm text-slate-400">Hakuna bidhaa zinazoisha 👍</p>'}
     <h2 class="font-semibold mt-5 mb-2">Miamala ya hivi karibuni</h2>${sales.slice(0, 5).map(x => `<button onclick="viewReceipt('${x.id}')" class="w-full bg-white rounded-lg p-3 mb-2 flex justify-between text-sm"><span>${esc(x.receipt_no)} <span class="text-xs text-slate-400">${new Date(x.created_at).toLocaleDateString()}</span></span><b>${money(x.total)}</b></button>`).join('') || '<p class="text-sm text-slate-400">Hakuna mauzo bado</p>'}<p class="text-xs text-slate-400 mt-4">Maelezo ya faida: Biashara → Faida na Hasara.</p></div></div>`);
@@ -967,7 +974,8 @@ function rng(k, a, b) {
   return { from: s, to: e };
 }
 const getProfit = r => sb.rpc('profit_summary', { p_from: r.from.toISOString(), p_to: r.to.toISOString(), p_from_d: ymd(r.from), p_to_d: ymd(new Date(r.to - 1)) });
-async function loadProfit() { const r = await getProfit(rng('month')); prof = r.error ? null : r.data; }
+let profT = null;
+async function loadProfit() { const [m, d] = await Promise.all([getProfit(rng('month')), getProfit(rng('day'))]); prof = m.error ? null : m.data; profT = d.error ? null : d.data; }
 
 async function viewExp() {
   const r = await sb.from('expenses').select('*').order('expense_date', { ascending: false }).order('created_at', { ascending: false }).limit(200);
